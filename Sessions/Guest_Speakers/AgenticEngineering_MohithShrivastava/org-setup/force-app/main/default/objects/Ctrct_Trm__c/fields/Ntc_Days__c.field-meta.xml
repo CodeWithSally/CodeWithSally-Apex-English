@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Ntc_Days__c</fullName>
+    <description>Days of notice either side must give to end it.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Days of notice either side must give to end it.</inlineHelpText>
+    <label>Ntc Days</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lift__c</fullName>
+    <description>Change in orders compared with the control.</description>
+    <inlineHelpText>Change in orders compared with the control.</inlineHelpText>
+    <label>Lift</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

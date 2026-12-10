@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tmp_Zn__c</fullName>
+    <description>Temperature zone.</description>
+    <inlineHelpText>Temperature zone.</inlineHelpText>
+    <label>Tmp Zn</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Ambient</fullName>
+                <default>false</default>
+                <label>Ambient</label>
+            </value>
+            <value>
+                <fullName>Chilled</fullName>
+                <default>false</default>
+                <label>Chilled</label>
+            </value>
+            <value>
+                <fullName>Frozen</fullName>
+                <default>false</default>
+                <label>Frozen</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

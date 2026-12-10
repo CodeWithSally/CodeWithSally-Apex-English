@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bin__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Shelf counted.</description>
+    <inlineHelpText>Shelf counted.</inlineHelpText>
+    <label>Bin</label>
+    <referenceTo>Wh_Bin__c</referenceTo>
+    <relationshipLabel>Stk Cnt</relationshipLabel>
+    <relationshipName>Stk_Cnt_Bin</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

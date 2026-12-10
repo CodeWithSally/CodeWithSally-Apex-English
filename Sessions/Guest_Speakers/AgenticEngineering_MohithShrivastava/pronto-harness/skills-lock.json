@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "dx-apexguru-scan": {
+      "commit": "17cd7cfdf33347e1d2ae129e54e6c324b5cc080c",
+      "computedHash": "d231fcc17ac24ae93aee5144136f39be60c61295feb7d2417c2cf43fdd80d753",
+      "skillPath": "skills/dx-apexguru-scan/SKILL.md",
+      "source": "forcedotcom/sf-skills",
+      "sourceType": "github"
+    },
+    "dx-org-analyze": {
+      "commit": "17cd7cfdf33347e1d2ae129e54e6c324b5cc080c",
+      "computedHash": "4aada9f036b156aff1ab62fabc99a4580c4fc8c24427ab5d1cc4bfb9097a0957",
+      "skillPath": "skills/dx-org-analyze/SKILL.md",
+      "source": "forcedotcom/sf-skills",
+      "sourceType": "github"
+    },
+    "external-diagram-mermaid-generate": {
+      "commit": "17cd7cfdf33347e1d2ae129e54e6c324b5cc080c",
+      "computedHash": "fca64bc8b68d8fea8c7e7420259926a86fa2fb9be2ef723f42bc52f68be29806",
+      "skillPath": "skills/external-diagram-mermaid-generate/SKILL.md",
+      "source": "forcedotcom/sf-skills",
+      "sourceType": "github"
+    },
+    "platform-docs-get": {
+      "commit": "17cd7cfdf33347e1d2ae129e54e6c324b5cc080c",
+      "computedHash": "b86794b86dcdc34a153ce04afe45a568ff1dc63e2254785b279394e3e603e93b",
+      "skillPath": "skills/platform-docs-get/SKILL.md",
+      "source": "forcedotcom/sf-skills",
+      "sourceType": "github"
+    },
+    "platform-metadata-grounding-get": {
+      "commit": "17cd7cfdf33347e1d2ae129e54e6c324b5cc080c",
+      "computedHash": "96de50907ca2face21eef3151c0093c6b0c021759bc0e5b99c811da61b0323e7",
+      "skillPath": "skills/platform-metadata-grounding-get/SKILL.md",
+      "source": "forcedotcom/sf-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

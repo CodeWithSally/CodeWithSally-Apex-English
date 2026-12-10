@@ -1,0 +1,15 @@
+engines:
+  regex:
+    custom_rules:
+      NoHardcodedSalesforceIds:
+        regex: '/[''"](?<target>(?=[a-zA-Z0-9]{0,14}\d)[a-zA-Z0-9]{15}(?:[A-Z0-5]{3})?)\\?[''"]/g'
+        description: "Detects hardcoded 15 or 18 character Salesforce record IDs"
+        violation_message: "Replace hardcoded ID with Custom Label, Custom Metadata, or Custom Setting"
+        severity: 2
+        tags:
+          - "Custom"
+          - "Security"
+          - "Pronto"
+        file_extensions:
+          - ".cls"
+          - ".trigger"

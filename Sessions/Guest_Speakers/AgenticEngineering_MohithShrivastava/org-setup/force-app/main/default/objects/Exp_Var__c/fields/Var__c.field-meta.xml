@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Var__c</fullName>
+    <description>Version name.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Version name.</inlineHelpText>
+    <label>Var</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

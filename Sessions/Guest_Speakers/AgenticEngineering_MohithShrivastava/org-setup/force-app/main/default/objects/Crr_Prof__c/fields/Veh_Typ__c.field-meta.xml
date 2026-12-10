@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Veh_Typ__c</fullName>
+    <description>What the courier rides.</description>
+    <inlineHelpText>What the courier rides.</inlineHelpText>
+    <label>Veh Typ</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Bike</fullName>
+                <default>false</default>
+                <label>Bike</label>
+            </value>
+            <value>
+                <fullName>E-bike</fullName>
+                <default>false</default>
+                <label>E-bike</label>
+            </value>
+            <value>
+                <fullName>Scooter</fullName>
+                <default>false</default>
+                <label>Scooter</label>
+            </value>
+            <value>
+                <fullName>Car</fullName>
+                <default>false</default>
+                <label>Car</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

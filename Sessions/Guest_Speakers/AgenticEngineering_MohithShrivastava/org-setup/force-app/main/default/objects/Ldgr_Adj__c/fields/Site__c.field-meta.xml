@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Site__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Storefront whose balance changes.</description>
+    <inlineHelpText>Storefront whose balance changes.</inlineHelpText>
+    <label>Site</label>
+    <referenceTo>Mrch_Site__c</referenceTo>
+    <relationshipLabel>Ldgr Adj</relationshipLabel>
+    <relationshipName>Ldgr_Adj_Site</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Exp_Dlv__c</fullName>
+    <description>Expected delivery day.</description>
+    <inlineHelpText>Expected delivery day.</inlineHelpText>
+    <label>Exp Dlv</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lst_Rvw_Dt__c</fullName>
+    <description>Last time someone checked these hand-offs were still accurate.</description>
+    <inlineHelpText>Last time someone checked these hand-offs were still accurate.</inlineHelpText>
+    <label>Lst Rvw Dt</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

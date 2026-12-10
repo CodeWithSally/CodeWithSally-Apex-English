@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Site__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Storefront the licence is for.</description>
+    <inlineHelpText>Storefront the licence is for.</inlineHelpText>
+    <label>Site</label>
+    <referenceTo>Mrch_Site__c</referenceTo>
+    <relationshipLabel>Lic Doc</relationshipLabel>
+    <relationshipName>Lic_Doc_Site</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -1,0 +1,79 @@
+# Pronto business vocabulary → Salesforce metadata.
+# Agents: read this before mapping any business term to an object or field.
+# Every mapping here was checked against the ProntoApp org with metadata grounding.
+# When an agent misreads a term, add it here. See docs/harness-log.md.
+
+decoder:
+  # Legacy abbreviations used in API names. Meaning is in each description.
+  Crr: courier
+  Mrch: merchant
+  Gst: guest (diner)
+  Refnd: refund
+  Drop_Evt: drop-off event
+  Svc_Win: service window (opening hours)
+  Ord_Ref: order number
+  Site: storefront (Mrch_Site__c)
+
+terms:
+  customer:
+    meaning: context_dependent
+    resolve:
+      diner_context: "The person who ordered food. Ops objects identify a diner by email (Gst_Email__c), not by a lookup to Contact."
+      partner_sales_context: "A kitchen business we are signing up. Prospects are Mrch_Prspct__c."
+    never_assume: "customer == Contact"
+
+  diner:
+    meaning: "The person who ordered and receives the food."
+    note: "Refnd_Req__c has no diner field. A refund is tied to the order number (Ord_Ref__c)."
+
+  order:
+    meaning: "An order placed in the Pronto app. Orders live in the ordering platform, not in Salesforce."
+    sf: "none. Records carry the order number as text in Ord_Ref__c."
+    never_assume: "order == standard Order object (it has no records in this org)"
+
+  restaurant:
+    # Added after the agent mapped "restaurant" to Restaurant__c. See docs/harness-log.md.
+    synonyms: [storefront, site, kitchen]
+    sf: Mrch_Site__c
+    meaning: "A physical storefront operated by a partner kitchen. One partner can run several."
+    never_assume: "restaurant == Restaurant__c. Restaurant__c has no records, no location, no hours, and no link to a storefront. Don't read from or write to it."
+
+  delivery:
+    synonyms: [drop-off, hand-off]
+    sf: Drop_Evt__c
+    meaning: "The hand-off of an order to the diner at the door, with proof and timing."
+    fields:
+      Late_Min__c: "Minutes later than the time promised to the diner. The only lateness measure; there is no promised-time field."
+      Crr__c: "Courier who handed the order over (lookup to Crr_Prof__c)."
+      Ord_Ref__c: "Order number that was handed over."
+    note: "Drop_Evt__c has no lookup to a storefront."
+
+  courier:
+    sf: Crr_Prof__c
+    meaning: "A person who carries orders. Holds onboarding status and vehicle."
+    never_assume: "courier == User or Contact"
+
+  incident:
+    sf: Crr_Incdt__c
+    meaning: "Something that went wrong on the road: an accident, damaged goods, an unsafe location, abuse."
+    never_assume: "a late delivery is an incident. Lateness lives on Drop_Evt__c.Late_Min__c."
+
+  refund:
+    sf: Refnd_Req__c
+    meaning: "A diner's request for money back on an order."
+    fields:
+      Rsn__c: "Why. Values: Missing item, Wrong item, Late, Cold, Never arrived."
+      Amt__c: "Amount requested."
+      Appr__c: "Refund approved."
+      Chrg_Back_Site__c: "The cost is passed on to the partner."
+    never_assume: "refund == standard Refund object or a Case"
+
+  dispute:
+    sf: Disp_Cs__c
+    meaning: "A dispute between a diner and a partner that support has to settle."
+    never_assume: "dispute == refund"
+
+  partner:
+    meaning: "The kitchen business that runs one or more storefronts."
+    sf: "no partner object in this repo. Mrch_Site__c.Hub_Vndr_Cd__c links a storefront to its partner in the merchant catalogue."
+    never_assume: "partner == storefront. One partner can run several sites."

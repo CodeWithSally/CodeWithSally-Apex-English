@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Nxt_Due__c</fullName>
+    <description>When the next inspection is expected.</description>
+    <inlineHelpText>When the next inspection is expected.</inlineHelpText>
+    <label>Nxt Due</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Drop_Rad_Km__c</fullName>
+    <description>How far from the storefront, in kilometres, couriers will carry an order.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>How far from the storefront, in kilometres, couriers will carry an order.</inlineHelpText>
+    <label>Drop Rad Km</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

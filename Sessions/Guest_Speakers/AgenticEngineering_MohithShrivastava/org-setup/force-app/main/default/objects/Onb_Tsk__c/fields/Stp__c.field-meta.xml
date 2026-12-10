@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Stp__c</fullName>
+    <description>Which step.</description>
+    <inlineHelpText>Which step.</inlineHelpText>
+    <label>Stp</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Bank details</fullName>
+                <default>false</default>
+                <label>Bank details</label>
+            </value>
+            <value>
+                <fullName>Menu upload</fullName>
+                <default>false</default>
+                <label>Menu upload</label>
+            </value>
+            <value>
+                <fullName>Photo shoot</fullName>
+                <default>false</default>
+                <label>Photo shoot</label>
+            </value>
+            <value>
+                <fullName>Tablet install</fullName>
+                <default>false</default>
+                <label>Tablet install</label>
+            </value>
+            <value>
+                <fullName>Training</fullName>
+                <default>false</default>
+                <label>Training</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

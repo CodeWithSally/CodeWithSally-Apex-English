@@ -1,0 +1,23 @@
+{
+  "extraKnownMarketplaces": {
+    "salesforce": {
+      "source": { "source": "github", "repo": "forcedotcom/sf-skills" }
+    }
+  },
+  "enabledPlugins": {
+    "salesforce-development@claude-plugins-official": true,
+    "salesforce-code-quality@salesforce": true,
+    "experience-lwc@salesforce": true,
+    "dx-devops@salesforce": true,
+    "agentforce-adlc@salesforce": true,
+    "platform-observability@salesforce": true
+  },
+  "enabledMcpjsonServers": ["salesforce-metadata-grounding"],
+  "permissions": {
+    "allow": [
+      "mcp__salesforce-metadata-grounding__describe_metadata",
+      "mcp__salesforce-metadata-grounding__search_metadata",
+      "mcp__salesforce-metadata-grounding__query_metadata"
+    ]
+  }
+}

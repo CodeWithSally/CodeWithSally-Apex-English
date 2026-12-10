@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Price_Range__c</fullName>
+    <description>Price range indicator for the restaurant (1-4, where 1 is least expensive and 4 is most expensive)</description>
+    <inlineHelpText>Select the price range: 1 ($), 2 ($$), 3 ($$$), or 4 ($$$$)</inlineHelpText>
+    <label>Price Range</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>1</fullName>
+                <default>false</default>
+                <label>$ (Budget)</label>
+            </value>
+            <value>
+                <fullName>2</fullName>
+                <default>true</default>
+                <label>$$ (Moderate)</label>
+            </value>
+            <value>
+                <fullName>3</fullName>
+                <default>false</default>
+                <label>$$$ (Upscale)</label>
+            </value>
+            <value>
+                <fullName>4</fullName>
+                <default>false</default>
+                <label>$$$$ (Fine Dining)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

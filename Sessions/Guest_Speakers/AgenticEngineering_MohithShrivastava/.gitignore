@@ -1,0 +1,3 @@
+# Your org baseline from check-org.sh --save (org-specific, not shared)
+scripts/backup/before/
+.DS_Store

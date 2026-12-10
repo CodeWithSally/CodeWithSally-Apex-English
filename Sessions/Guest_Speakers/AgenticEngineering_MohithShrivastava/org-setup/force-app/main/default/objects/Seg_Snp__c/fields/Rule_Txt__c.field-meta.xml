@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rule_Txt__c</fullName>
+    <description>The rule used to pick the diners.</description>
+    <inlineHelpText>The rule used to pick the diners.</inlineHelpText>
+    <label>Rule Txt</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Diet_Opts__c</fullName>
+    <description>Dietary options the kitchen can prepare, so diners can filter for food they can eat.</description>
+    <inlineHelpText>Dietary options the kitchen can prepare, so diners can filter for food they can eat.</inlineHelpText>
+    <label>Diet Opts</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Vegan</fullName>
+                <default>false</default>
+                <label>Vegan</label>
+            </value>
+            <value>
+                <fullName>Vegetarian</fullName>
+                <default>false</default>
+                <label>Vegetarian</label>
+            </value>
+            <value>
+                <fullName>Halal</fullName>
+                <default>false</default>
+                <label>Halal</label>
+            </value>
+            <value>
+                <fullName>Kosher</fullName>
+                <default>false</default>
+                <label>Kosher</label>
+            </value>
+            <value>
+                <fullName>Gluten-free</fullName>
+                <default>false</default>
+                <label>Gluten-free</label>
+            </value>
+            <value>
+                <fullName>Dairy-free</fullName>
+                <default>false</default>
+                <label>Dairy-free</label>
+            </value>
+            <value>
+                <fullName>Nut-free</fullName>
+                <default>false</default>
+                <label>Nut-free</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>
