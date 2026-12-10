@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "salesforce-metadata-grounding": {
+      "type": "http",
+      "url": "https://api.salesforce.com/platform/mcp/v1/d/<YOUR-MY-DOMAIN>/develop/platform/metadata-grounding",
+      "oauth": {
+        "clientId": "<YOUR-EXTERNAL-CLIENT-APP-CONSUMER-KEY>",
+        "callbackPort": 8765
+      }
+    }
+  }
+}

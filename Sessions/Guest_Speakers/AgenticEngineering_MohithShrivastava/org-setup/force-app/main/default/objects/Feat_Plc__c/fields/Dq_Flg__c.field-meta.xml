@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dq_Flg__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Data quality team marked these placements as needing review.</description>
+    <inlineHelpText>Data quality team marked these placements as needing review.</inlineHelpText>
+    <label>Dq Flg</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

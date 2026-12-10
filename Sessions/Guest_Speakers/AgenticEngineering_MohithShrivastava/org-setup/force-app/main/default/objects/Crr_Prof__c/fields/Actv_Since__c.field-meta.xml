@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Actv_Since__c</fullName>
+    <description>First day the courier was allowed to take jobs.</description>
+    <inlineHelpText>First day the courier was allowed to take jobs.</inlineHelpText>
+    <label>Actv Since</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

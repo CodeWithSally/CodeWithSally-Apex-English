@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lft_At_Dr__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Left at the door without meeting the diner.</description>
+    <inlineHelpText>Left at the door without meeting the diner.</inlineHelpText>
+    <label>Lft At Dr</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

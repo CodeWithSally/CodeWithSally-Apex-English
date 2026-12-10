@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Late_Ord_Key__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>Set only on automatic late-delivery refunds: the order number, trimmed and lower-cased. Unique, so the database allows one automatic Late refund per order even when two drop-off saves run at the same time. Blank on refunds people enter.</description>
+    <externalId>true</externalId>
+    <label>Late Refund Order Key</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

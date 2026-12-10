@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Int_Nts__c</fullName>
+    <description>Free-form internal notes about these versions. Never shown to diners or partners.</description>
+    <inlineHelpText>Free-form internal notes about these versions. Never shown to diners or partners.</inlineHelpText>
+    <label>Int Nts</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

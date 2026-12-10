@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Avg_Prep_Min__c</fullName>
+    <description>Average minutes from an order being accepted to the food being ready for pickup.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Average minutes from an order being accepted to the food being ready for pickup.</inlineHelpText>
+    <label>Avg Prep Min</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

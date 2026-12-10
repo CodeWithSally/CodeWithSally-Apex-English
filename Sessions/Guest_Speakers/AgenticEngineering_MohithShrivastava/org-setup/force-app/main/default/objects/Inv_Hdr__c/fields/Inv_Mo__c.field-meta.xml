@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Inv_Mo__c</fullName>
+    <description>Month the invoice covers.</description>
+    <inlineHelpText>Month the invoice covers.</inlineHelpText>
+    <label>Inv Mo</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

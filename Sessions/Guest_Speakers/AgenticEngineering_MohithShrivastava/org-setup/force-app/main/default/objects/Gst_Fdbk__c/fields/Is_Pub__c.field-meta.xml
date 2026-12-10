@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Pub__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Approved by moderation to be shown publicly.</description>
+    <inlineHelpText>Approved by moderation to be shown publicly.</inlineHelpText>
+    <label>Is Pub</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

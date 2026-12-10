@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rsn__c</fullName>
+    <description>Why finance made the correction.</description>
+    <inlineHelpText>Why finance made the correction.</inlineHelpText>
+    <label>Rsn</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

@@ -1,0 +1,16 @@
+# Pronto business vocabulary → Salesforce metadata.
+# Agents: read this before mapping any business term to an object or field.
+# When an agent misreads a term, add it here and log it in docs/harness-log.md.
+
+terms:
+  customer:
+    meaning: context_dependent
+    resolve:
+      diner_context: "The person who ordered food. Ops objects identify a diner by email (Gst_Email__c), not by a lookup to Contact."
+      partner_sales_context: "A kitchen business we are signing up. Prospects are Mrch_Prspct__c."
+    never_assume: "customer == Contact"
+
+  order:
+    meaning: "An order placed in the Pronto app. Orders live in the ordering platform, not in Salesforce."
+    sf: "none. Records carry the order number as text in Ord_Ref__c."
+    never_assume: "order == standard Order object (it has no records in this org)"

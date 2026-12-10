@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Surge_Pct__c</fullName>
+    <description>Extra delivery fee applied when couriers are scarce in this area.</description>
+    <inlineHelpText>Extra delivery fee applied when couriers are scarce in this area.</inlineHelpText>
+    <label>Surge Pct</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

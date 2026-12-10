@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Site__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Storefront under contract.</description>
+    <inlineHelpText>Storefront under contract.</inlineHelpText>
+    <label>Site</label>
+    <referenceTo>Mrch_Site__c</referenceTo>
+    <relationshipLabel>Ctrct Trm</relationshipLabel>
+    <relationshipName>Ctrct_Trm_Site</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

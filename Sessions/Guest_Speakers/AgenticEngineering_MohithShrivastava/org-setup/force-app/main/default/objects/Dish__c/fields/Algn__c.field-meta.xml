@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Algn__c</fullName>
+    <description>Allergens the item contains.</description>
+    <inlineHelpText>Allergens the item contains.</inlineHelpText>
+    <label>Algn</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Gluten</fullName>
+                <default>false</default>
+                <label>Gluten</label>
+            </value>
+            <value>
+                <fullName>Dairy</fullName>
+                <default>false</default>
+                <label>Dairy</label>
+            </value>
+            <value>
+                <fullName>Egg</fullName>
+                <default>false</default>
+                <label>Egg</label>
+            </value>
+            <value>
+                <fullName>Peanut</fullName>
+                <default>false</default>
+                <label>Peanut</label>
+            </value>
+            <value>
+                <fullName>Tree nut</fullName>
+                <default>false</default>
+                <label>Tree nut</label>
+            </value>
+            <value>
+                <fullName>Soy</fullName>
+                <default>false</default>
+                <label>Soy</label>
+            </value>
+            <value>
+                <fullName>Shellfish</fullName>
+                <default>false</default>
+                <label>Shellfish</label>
+            </value>
+            <value>
+                <fullName>Fish</fullName>
+                <default>false</default>
+                <label>Fish</label>
+            </value>
+            <value>
+                <fullName>Sesame</fullName>
+                <default>false</default>
+                <label>Sesame</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

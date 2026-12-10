@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Hub_Sync_Dt__c</fullName>
+    <description>Last time the nightly job copied these runs from Hub.</description>
+    <inlineHelpText>Last time the nightly job copied these runs from Hub.</inlineHelpText>
+    <label>Hub Sync Dt</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

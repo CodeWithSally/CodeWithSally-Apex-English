@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Snd_At__c</fullName>
+    <description>When it went out.</description>
+    <inlineHelpText>When it went out.</inlineHelpText>
+    <label>Snd At</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

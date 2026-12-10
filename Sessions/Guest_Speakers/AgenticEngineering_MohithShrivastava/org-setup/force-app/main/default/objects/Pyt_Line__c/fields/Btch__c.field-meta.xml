@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Btch__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Run this line belongs to.</description>
+    <inlineHelpText>Run this line belongs to.</inlineHelpText>
+    <label>Btch</label>
+    <referenceTo>Pyt_Btch__c</referenceTo>
+    <relationshipLabel>Pyt Line</relationshipLabel>
+    <relationshipName>Pyt_Line_Btch</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

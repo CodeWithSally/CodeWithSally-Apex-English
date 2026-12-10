@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Typ__c</fullName>
+    <description>What happened.</description>
+    <inlineHelpText>What happened.</inlineHelpText>
+    <label>Typ</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Accident</fullName>
+                <default>false</default>
+                <label>Accident</label>
+            </value>
+            <value>
+                <fullName>Damaged goods</fullName>
+                <default>false</default>
+                <label>Damaged goods</label>
+            </value>
+            <value>
+                <fullName>Unsafe location</fullName>
+                <default>false</default>
+                <label>Unsafe location</label>
+            </value>
+            <value>
+                <fullName>Abuse</fullName>
+                <default>false</default>
+                <label>Abuse</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,38 @@
+# Salesforce Code Analyzer configuration for this repo.
+# Run from the repo root: sf code-analyzer run --workspace force-app/late_delivery_make_good --view table
+# Custom rules come from review findings; see docs/harness-log.md.
+engines:
+  eslint:
+    # Use the repo's eslint.config.js (single source of truth for LWC lint rules,
+    # including its test-file overrides) instead of Code Analyzer's built-in base config.
+    auto_discover_eslint_config: true
+  regex:
+    custom_rules:
+      NoHardcodedSalesforceIds:
+        regex: '/[''"](?<target>(?=[a-zA-Z0-9]{0,14}\d)[a-zA-Z0-9]{15}(?:[A-Z0-5]{3})?)\\?[''"]/g'
+        description: "Detects hardcoded 15 or 18 character Salesforce record IDs"
+        violation_message: "Replace hardcoded ID with Custom Label, Custom Metadata, or Custom Setting"
+        severity: 2
+        tags:
+          - "Custom"
+          - "Security"
+          - "Pronto"
+        file_extensions:
+          - ".cls"
+          - ".trigger"
+      # Harness log #6 (late_delivery_make_good review finding 1).
+      "StorefrontRefundListUnfiltered":
+        regex: /<componentInstance>(?:(?!<\/componentInstance>|adminFilters)[\s\S])*?<value>Refnd_Req_Site__r<\/value>(?:(?!<\/componentInstance>|adminFilters)[\s\S])*?<componentName>lst:dynamicRelatedList<\/componentName>/g
+        file_extensions: [".xml"]
+        description: "A Dynamic Related List on Refnd_Req_Site__r (refunds by storefront) must carry an adminFilters property. Without it, a list labelled for late-delivery refunds shows every refund linked to the storefront."
+        violation_message: "Unfiltered refunds-by-storefront list. Add adminFilters (Rsn__c = Late) or use a component that filters, such as c:lateDeliveryRefunds."
+        severity: "Critical"
+        tags: ["Recommended", "Pronto"]
+      # Harness log #8 (late_delivery_make_good review finding 3).
+      "RefundQueryByUnindexedOrderRef":
+        regex: /FROM\s+Refnd_Req__c\b[^\]']*?\bOrd_Ref__c\s+IN\s*:/gi
+        file_extensions: [".cls", ".trigger"]
+        description: "Refnd_Req__c.Ord_Ref__c and Refnd_Req__c.Rsn__c are not indexed. A trigger query that filters refunds only on them is non-selective, and above about 200,000 Refnd_Req__c rows it fails the save."
+        violation_message: "Refund query filters on unindexed Ord_Ref__c. Filter on an indexed field. Or apply spec proposal P6 (make Refnd_Req__c.Ord_Ref__c an External ID), confirm it in Setup, and then delete this rule."
+        severity: "Moderate"
+        tags: ["Recommended", "Pronto"]

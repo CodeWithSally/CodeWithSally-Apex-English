@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Geo_Pt__c</fullName>
+    <description>Map coordinates of the storefront. Used to place it on a map and to work out how far it is from a diner.</description>
+    <displayLocationInDecimal>true</displayLocationInDecimal>
+    <inlineHelpText>Map coordinates of the storefront. Used to place it on a map and to work out how far it is from a diner.</inlineHelpText>
+    <label>Geo Pt</label>
+    <required>false</required>
+    <scale>6</scale>
+    <trackTrending>false</trackTrending>
+    <type>Location</type>
+</CustomField>

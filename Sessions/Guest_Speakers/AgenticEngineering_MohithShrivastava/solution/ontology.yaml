@@ -1,0 +1,52 @@
+# Pronto business vocabulary → Salesforce metadata.
+# Agents: read this before mapping any business term to an object or field.
+# When an agent misreads a term, add it here and log it in docs/harness-log.md.
+
+terms:
+  customer:
+    meaning: context_dependent
+    resolve:
+      diner_context: "The person who ordered food. Ops objects identify a diner by email (Gst_Email__c), not by a lookup to Contact."
+      partner_sales_context: "A kitchen business we are signing up. Prospects are Mrch_Prspct__c."
+    never_assume: "customer == Contact"
+
+  order:
+    meaning: "An order placed in the Pronto app. Orders live in the ordering platform, not in Salesforce."
+    sf: "none. Records carry the order number as text in Ord_Ref__c."
+    never_assume: "order == standard Order object (it has no records in this org)"
+
+  storefront:
+    meaning: "A physical location of a partner kitchen that diners order from."
+    sf: "Mrch_Site__c (label Merchant Site). Other objects point to it with a lookup named Site__c."
+    never_assume: "storefront == Account"
+
+  restaurant:
+    synonyms: [storefront, site, kitchen]
+    sf: Mrch_Site__c
+    never_assume: "restaurant == Restaurant__c. Restaurant__c has no records, no location, no hours, and no link to a storefront."
+
+  drop-off:
+    meaning: "The courier handing an order to the diner at the door. Also called delivery or hand-off."
+    sf: "Drop_Evt__c"
+    never_assume: "drop-off == a standard delivery or shipment object"
+
+  late delivery:
+    meaning: "A drop-off that happened after the time promised to the diner."
+    sf: "Drop_Evt__c.Late_Min__c (minutes late). The threshold is a business rule, not a field."
+
+  refund:
+    meaning: "Money given back to a diner for an order."
+    sf: "Refnd_Req__c. The reason goes in Rsn__c (for example 'Late') and the amount in Amt__c."
+    never_assume: "refund == standard Refund object (a Salesforce payments object, not Pronto's refund record)"
+
+  courier:
+    meaning: "A person who carries orders from storefront to diner."
+    sf: "Crr_Prof__c. A drop-off points to its courier through Drop_Evt__c.Crr__c."
+    never_assume: "courier == User or Contact"
+
+  late refund:
+    sf: "Refnd_Req__c with Rsn__c = 'Late'. One per order number (Ord_Ref__c)."
+
+  migrated record:
+    sf: "Drop_Evt__c.Migr_Btch__c is not blank"
+    status: "confirmed by the user 2026-12-10 (late_delivery_make_good build)"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Opn__c</fullName>
+    <description>Time the storefront starts taking orders.</description>
+    <inlineHelpText>Time the storefront starts taking orders.</inlineHelpText>
+    <label>Opn</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Time</type>
+</CustomField>

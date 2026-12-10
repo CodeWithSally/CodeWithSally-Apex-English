@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Batt_Hlth__c</fullName>
+    <description>Battery health at hand-over.</description>
+    <inlineHelpText>Battery health at hand-over.</inlineHelpText>
+    <label>Batt Hlth</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

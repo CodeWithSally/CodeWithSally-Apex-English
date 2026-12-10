@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>One row per refund tier for late drop-offs. A drop-off more than Over_Min__c minutes late gets Amt__c; the highest matching tier wins. The lowest Over_Min__c is the late threshold. Edit records in Setup; no deployment needed.</description>
+    <label>Late Refund Tier</label>
+    <pluralLabel>Late Refund Tiers</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

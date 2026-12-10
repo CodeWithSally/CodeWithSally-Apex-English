@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Hub_Vndr_Cd__c</fullName>
+    <description>Partner code from the old Hub system. Matches the partner&apos;s name in the merchant catalogue.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Partner code from the old Hub system. Matches the partner&apos;s name in the merchant catalogue.</inlineHelpText>
+    <label>Hub Vndr Cd</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

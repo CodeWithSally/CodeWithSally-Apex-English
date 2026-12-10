@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pii_Cls__c</fullName>
+    <description>Privacy class assigned to these credits by the security team.</description>
+    <inlineHelpText>Privacy class assigned to these credits by the security team.</inlineHelpText>
+    <label>Pii Cls</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>None</fullName>
+                <default>false</default>
+                <label>None</label>
+            </value>
+            <value>
+                <fullName>Internal</fullName>
+                <default>false</default>
+                <label>Internal</label>
+            </value>
+            <value>
+                <fullName>Personal</fullName>
+                <default>false</default>
+                <label>Personal</label>
+            </value>
+            <value>
+                <fullName>Sensitive</fullName>
+                <default>false</default>
+                <label>Sensitive</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

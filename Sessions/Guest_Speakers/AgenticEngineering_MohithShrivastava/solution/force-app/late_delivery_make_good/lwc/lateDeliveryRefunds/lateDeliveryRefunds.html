@@ -1,0 +1,25 @@
+<template>
+  <lightning-card
+    title="Late Delivery Refunds"
+    icon-name="standard:return_order"
+  >
+    <template lwc:if={error}>
+      <p class="slds-p-horizontal_small slds-text-color_error" data-id="error">
+        Late delivery refunds could not be loaded: {error}
+      </p>
+    </template>
+    <template lwc:elseif={hasRows}>
+      <lightning-datatable
+        key-field="id"
+        data={rows}
+        columns={columns}
+        hide-checkbox-column
+      ></lightning-datatable>
+    </template>
+    <template lwc:elseif={isEmpty}>
+      <p class="slds-p-horizontal_small" data-id="empty">
+        No late delivery refunds.
+      </p>
+    </template>
+  </lightning-card>
+</template>

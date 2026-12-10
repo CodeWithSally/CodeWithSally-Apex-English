@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Resp_Txt__c</fullName>
+    <description>The kitchen&apos;s public reply to the diner.</description>
+    <inlineHelpText>The kitchen&apos;s public reply to the diner.</inlineHelpText>
+    <label>Resp Txt</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>

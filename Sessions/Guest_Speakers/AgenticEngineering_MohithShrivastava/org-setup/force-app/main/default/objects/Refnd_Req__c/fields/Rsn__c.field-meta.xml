@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rsn__c</fullName>
+    <description>Why the diner wants money back.</description>
+    <inlineHelpText>Why the diner wants money back.</inlineHelpText>
+    <label>Rsn</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Missing item</fullName>
+                <default>false</default>
+                <label>Missing item</label>
+            </value>
+            <value>
+                <fullName>Wrong item</fullName>
+                <default>false</default>
+                <label>Wrong item</label>
+            </value>
+            <value>
+                <fullName>Late</fullName>
+                <default>false</default>
+                <label>Late</label>
+            </value>
+            <value>
+                <fullName>Cold</fullName>
+                <default>false</default>
+                <label>Cold</label>
+            </value>
+            <value>
+                <fullName>Never arrived</fullName>
+                <default>false</default>
+                <label>Never arrived</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
