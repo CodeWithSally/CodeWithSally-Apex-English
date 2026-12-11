@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Part 11 Fact Check</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a fact-check of our own claims, read by developers
+   IDEA   a code review of opinions: what I said is the old line, what's true now is the new line
+   PICTURE the scorecard of 23 claims, the timeline of 19 releases, mechanism diagrams
+   COLOUR white ground, near-black ink; colour only carries a verdict (GitHub diff palette)
+   TYPE   IBM Plex Sans + IBM Plex Mono
+   LAYOUT 1920x1080 stage, finding as title, one picture per slide */
+:root{--ink:#0d1117;--mute:#57606a;--faint:#8c959f;--rule:#d0d7de;--wash:#f6f8fa;
+--hold:#1a7f37;--hold-bg:#dafbe1;--chg:#9a6700;--chg-bg:#fff8c5;--wrong:#cf222e;--wrong-bg:#ffebe9;
+--ren:#0969da;--ren-bg:#ddf4ff;--view:#8250df;--view-bg:#fbefff;
+--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#e6e9ee;font-family:var(--sans);color:var(--ink);overflow:hidden}
+.stage{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+.slide{width:1920px;height:1080px;background:#fff;position:relative;flex-shrink:0;display:none;transform-origin:center;overflow:hidden}
+.slide.active{display:block}
+.pad{position:absolute;inset:72px 96px 110px}
+.kick{font:600 20px var(--mono);color:var(--mute);margin-bottom:14px}
+h1{font-size:58px;line-height:1.08;letter-spacing:-.02em;margin:0 0 28px;font-weight:700;max-width:1600px}
+h1{text-wrap:balance}
+h1 code{white-space:nowrap}
+h1 .n{color:var(--hold)}
+.lede{font-size:28px;line-height:1.45;color:var(--mute);max-width:1400px;margin:0}
+code{font:500 .9em var(--mono);background:var(--wash);border:1px solid var(--rule);border-radius:6px;padding:1px 8px}
+.chrome{position:absolute;left:96px;right:96px;bottom:40px;display:flex;align-items:center;gap:24px;font:500 18px var(--mono);color:var(--faint)}
+.chrome .prog{flex:1;display:flex;gap:6px}
+.chrome .prog i{flex:1;height:6px;border-radius:3px;background:var(--rule)}
+.chrome .prog i.on{background:var(--ink)}
+/* verdict badges */
+.b{display:inline-flex;align-items:center;gap:8px;font:600 17px var(--mono);border-radius:6px;padding:5px 12px;white-space:nowrap}
+.b-hold{color:var(--hold);background:var(--hold-bg)} .b-chg{color:var(--chg);background:var(--chg-bg)}
+.b-wrong{color:var(--wrong);background:var(--wrong-bg)} .b-ren{color:var(--ren);background:var(--ren-bg)} .b-view{color:var(--view);background:var(--view-bg)}
+/* title scorecard */
+.score{display:grid;grid-template-columns:repeat(23,1fr);gap:10px;margin:8px 0 18px}
+.score i{height:360px;border-radius:8px}
+.tally{display:flex;flex-wrap:wrap;gap:14px 44px;font-size:32px}
+.tally b{font:600 60px var(--mono);margin-right:10px}
+/* timeline */
+.tl{position:absolute;left:96px;right:96px;top:230px;height:720px}
+.tl svg{width:100%;height:100%;overflow:visible}
+/* claim rows */
+.rows{display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:226px minmax(0,1fr) minmax(0,1fr);border:1px solid var(--rule);border-radius:10px;overflow:hidden;min-height:150px}
+.row .v{padding:20px 18px;display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--rule)}
+.row .v .src{font:500 16px var(--mono);color:var(--mute)}
+.row .said,.row .now{padding:20px 26px;font-size:26px;line-height:1.4;display:flex;gap:16px}
+.row .said{border-right:1px solid var(--rule)}
+.row .sign{font:600 26px var(--mono);flex:none;width:20px}
+.row.chg .said,.row.wrong .said{background:var(--wrong-bg)} .row.chg .said .sign,.row.wrong .said .sign{color:var(--wrong)}
+.row.chg .now,.row.wrong .now,.row.ren .now{background:var(--hold-bg)} .row.chg .now .sign,.row.wrong .now .sign,.row.ren .now .sign{color:var(--hold)}
+.row.ren .said{background:var(--ren-bg)} .row.ren .said .sign{color:var(--ren)}
+.row .said .sign{color:var(--faint)} .row .now .sign{color:var(--hold)}
+.row .said q{quotes:"\201C" "\201D"}
+.row .said .p{font-style:italic;color:var(--mute)}
+.rows.tight .row{min-height:118px}
+.colhead{display:grid;grid-template-columns:226px minmax(0,1fr) minmax(0,1fr);font:600 17px var(--mono);color:var(--mute);margin-bottom:8px}
+.colhead span{padding:0 24px}.colhead span:first-child{padding:0 18px}
+/* diagrams */
+.modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:10px}
+.mode{border:2px solid var(--rule);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px;min-height:440px}
+.mode .nm{font:600 30px var(--mono)}
+.mode .who{font:600 19px var(--mono);color:var(--mute)}
+.mode .d{font-size:24px;line-height:1.4;color:var(--ink)}
+.mode.me{border-color:var(--ink);box-shadow:0 0 0 4px var(--hold-bg)}
+.mode.me .tag{margin-top:auto}
+.mode.me .tag .b{display:inline-block;white-space:normal;line-height:1.35}
+.scale{display:flex;justify-content:space-between;font:600 18px var(--mono);color:var(--mute);margin-top:12px;padding:0 6px}
+.scale span:nth-child(2){flex:1;margin:0 18px;align-self:center;height:2px;background:linear-gradient(90deg,var(--rule),var(--ink))}
+.denybar{margin-top:18px;border-radius:10px;background:var(--wrong-bg);color:var(--wrong);font:600 22px var(--mono);padding:14px 22px;text-align:center}
+.bars{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.bar{display:grid;grid-template-columns:260px minmax(0,1fr) 80px;align-items:center;gap:20px;font:500 22px var(--mono)}
+.bar .tr{height:34px;background:var(--wash);border-radius:6px;overflow:hidden}
+.bar .fl{display:block;height:100%;background:var(--ink);border-radius:6px}
+.bar .n{text-align:right;font-weight:600}
+.bar.hl{color:var(--chg)} .bar.hl .fl{background:var(--chg)}
+.note{position:absolute;right:96px;bottom:150px;width:560px;border-left:4px solid var(--chg);background:var(--chg-bg);padding:18px 24px;font-size:23px;line-height:1.45}
+.flow{display:grid;grid-template-columns:280px 60px 1fr 60px 320px 60px 240px;align-items:center;margin-top:40px}
+.node{border:2px solid var(--ink);border-radius:12px;padding:26px 26px;font-size:26px;line-height:1.4;background:#fff}
+.node b{display:block;font:600 26px var(--mono);margin-bottom:6px}
+.arrow{text-align:center;font:600 36px var(--mono);color:var(--mute)}
+.gates{display:flex;flex-direction:column;gap:20px}
+.gate{border:2px solid var(--ink);border-radius:12px;padding:22px 24px;display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:center;font-size:24px;line-height:1.35}
+.gate b{font:600 24px var(--mono)}
+.outs{display:flex;flex-direction:column;gap:14px}
+.out{border-radius:12px;padding:24px 24px;font:600 26px var(--mono)}
+.matrix{display:grid;grid-template-columns:220px repeat(2,minmax(0,1fr));grid-template-rows:60px repeat(2,auto);gap:14px}
+.matrix .ax{font:600 20px var(--mono);color:var(--mute);display:flex;align-items:center}
+.matrix .ax.top{justify-content:center}
+.cell{border:2px solid var(--rule);border-radius:14px;padding:20px 24px;display:flex;flex-direction:column;gap:14px;background:var(--wash)}
+.item{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px 20px;font-size:23px;line-height:1.4}
+.item b{font:600 22px var(--mono);display:block;margin-bottom:2px}
+.item .new{float:right}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+.qa>div{border-top:2px solid var(--ink);padding-top:14px}
+.qa .q{font-size:27px;font-weight:600;line-height:1.3}
+.qa .a{font-size:23px;line-height:1.4;color:var(--mute);margin-top:6px}
+.qa .who{font:500 17px var(--mono);color:var(--faint)}
+.vote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.vt{border:2px solid var(--ink);border-radius:14px;padding:30px 34px;min-height:310px;display:flex;flex-direction:column;gap:10px}
+.vt .l{font:700 64px var(--mono);line-height:1}
+.vt .t{font-size:34px;font-weight:600;line-height:1.2}
+.vt .d{font-size:25px;color:var(--mute);line-height:1.4}
+.hw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.hw div{background:var(--wash);border-radius:14px;padding:36px 40px;min-height:300px;font-size:34px;line-height:1.35}
+.hw b{display:block;font:600 18px var(--mono);color:var(--mute);margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{border:1px solid var(--rule);border-radius:10px;padding:20px 24px;font-size:22px;line-height:1.35;color:var(--mute)}
+.tile b{display:block;color:var(--ink);font-size:26px}
+.cmp{display:grid;grid-template-columns:280px repeat(2,minmax(0,1fr));border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:10px}
+.cmp>span{padding:22px 26px;border-top:1px solid var(--rule);font-size:25px;line-height:1.38}
+.cmp>.h{border-top:none;font:600 22px var(--mono);background:var(--ink);color:#fff}
+.cmp>.k{font:600 18px var(--mono);color:var(--mute);background:var(--wash);display:flex;align-items:center}
+.cmp>.sp{grid-column:2 / span 2;text-align:center;background:var(--hold-bg)}
+.cmp>.no{color:var(--wrong)}
+.dd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;margin-top:10px}
+.pbars{display:flex;flex-direction:column;gap:22px}
+.pbar{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;align-items:center;gap:18px;font:500 23px var(--mono)}
+.pbar .tr{height:52px;background:var(--wash);border-radius:6px;overflow:hidden}
+.pbar .fl{display:block;height:100%;background:var(--faint);border-radius:6px}
+.pbar .n{text-align:right;white-space:nowrap}
+.pbar.me{color:var(--hold);font-weight:600}.pbar.me .fl{background:var(--hold)}
+.facts{display:flex;flex-direction:column;gap:0}
+.facts>div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;padding:20px 0;border-top:2px solid var(--ink);font-size:25px;line-height:1.4}
+.facts>div>b{font:600 20px var(--mono);color:var(--mute);padding-top:4px}
+blockquote{margin:22px 0 0;padding:20px 26px;background:var(--hold-bg);border-left:5px solid var(--hold);font-size:27px;line-height:1.4}
+blockquote cite{display:block;font:500 17px var(--mono);font-style:normal;color:var(--mute);margin-top:8px}
+.cf{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1.35fr) 44px 330px;align-items:stretch;margin-top:6px}
+.cf .ar{display:flex;align-items:center;justify-content:center;font:600 34px var(--mono);color:var(--mute)}
+.st{border:2px solid var(--ink);border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:8px;font-size:22px;line-height:1.38}
+.st b{font:600 24px var(--mono)} .st .n{font:700 18px var(--mono);color:var(--mute)}
+.st.hot{background:var(--ink);color:#fff} .st.hot .n{color:#8c959f}
+.cf .outs{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.cf .out{font:600 19px var(--mono);padding:14px 16px;border-radius:10px;line-height:1.3}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:30px}
+.exh{font:600 20px var(--mono);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{font:500 20px var(--mono);background:var(--wrong-bg);color:var(--wrong);border-radius:8px;padding:8px 14px}
+.ex.tight{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;margin-top:16px}
+.ex.tight .chips{gap:8px}
+.ex.tight .chips span{font-size:17px;padding:6px 11px}
+.chips.ok span{background:var(--hold-bg);color:var(--hold)}
+.fx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}
+.fx>div{border-top:3px solid var(--ink);padding-top:12px;font-size:21px;line-height:1.4;color:var(--mute)}
+.fx b{display:block;font:600 20px var(--mono);color:var(--ink);margin-bottom:6px}
+.rl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:20px;margin-top:6px}
+.lane{border:2px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.lane.hk{border-color:var(--ink)}
+.lh{padding:16px 20px;font:600 22px var(--mono);display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline}
+.lh b{font-size:52px;line-height:1;grid-row:span 2}
+.lh span{font:400 17px var(--sans);grid-column:2}
+.lane.hk .lh{background:var(--ink);color:#fff}
+.li{padding:14px 20px;border-top:1px solid var(--rule);font-size:20px;line-height:1.4}
+.li b{font:600 22px var(--mono);margin-right:8px}
+.li.dim{color:var(--mute);font-size:18px}
+.docref{margin:26px 0 0;font:500 19px var(--mono);color:var(--mute)}
+.docref a{color:var(--ren);text-decoration:none}
+.ac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:4px}
+.term{margin:0;background:var(--ink);color:#e6edf3;border-radius:12px;padding:22px 26px;font:500 21px/1.55 var(--mono);white-space:pre;overflow:hidden}
+.term .pr{color:#3fb950}.term .k{color:#79c0ff}.term .c{color:#8b949e}.term .w{color:#ffa657}
+.cap{font-size:21px;line-height:1.45;color:var(--mute);margin:14px 0 0}
+.steps{margin:0;padding-left:30px;display:flex;flex-direction:column;gap:10px;font-size:22px;line-height:1.38}
+.steps li::marker{font:600 20px var(--mono);color:var(--mute)}
+.draft{margin-top:18px;background:var(--hold-bg);border-radius:10px;padding:14px 18px;font:500 20px var(--mono);color:var(--hold);line-height:1.4}
+.draft .dl{display:block;font:600 15px var(--mono);color:var(--mute);margin-bottom:4px}
+.sub{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:28px;padding-top:16px;border-top:2px solid var(--ink);font-size:20px;color:var(--mute)}
+.sub code{margin-right:6px}
+.sub .nt{flex-basis:100%;font-size:19px}
+.secbg{position:absolute;inset:0;background:var(--ink)}
+.secp{color:#fff;display:flex;flex-direction:column;justify-content:center}
+.secp .sk{font:600 22px var(--mono);color:#8c959f;margin-bottom:10px}
+.secp .sn{font:700 150px/1 var(--mono);color:#3fb950;margin-bottom:8px}
+.secp .st1{font-size:110px;line-height:1.02;margin:0 0 26px;color:#fff;max-width:1700px}
+.secp .sl{font-size:34px;line-height:1.4;color:#c9d1d9;max-width:1400px;margin:0}
+.rail{display:flex;flex-wrap:wrap;gap:10px;margin-top:70px}
+.rail span{font:500 18px var(--mono);color:#6e7681;border:1px solid #30363d;border-radius:999px;padding:8px 16px}
+.rail span.done{color:#8c959f;border-color:#484f58}
+.rail span.on{color:var(--ink);background:#fff;border-color:#fff;font-weight:600}
+.slide:has(.secbg) .chrome{color:#8c959f}
+.slide:has(.secbg) .chrome .prog i{background:#30363d}
+.slide:has(.secbg) .chrome .prog i.on{background:#fff}
+.wf{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:stretch;margin-top:4px}
+.wf .ar{display:flex;align-items:center;justify-content:center;font:600 30px var(--mono);color:var(--mute)}
+.wf .st{font-size:23px;min-height:390px}
+.wf .st code{white-space:nowrap}
+.fx.big>div{font-size:25px}.fx.big b{font-size:22px}
+.fx .stp{float:right;font:600 17px var(--mono);color:var(--ink);background:var(--wash);border:1px solid var(--rule);border-radius:6px;padding:3px 10px;margin-top:-2px}
+.wf .o{margin-top:auto;font:600 17px var(--mono);color:var(--hold);background:var(--hold-bg);border-radius:8px;padding:10px 12px;line-height:1.35}
+.calls{display:flex;flex-direction:column;gap:6px;margin-top:-4px}
+.calls .ch,.calls .cr{display:grid;grid-template-columns:56px 270px minmax(0,1fr) 400px 230px;gap:16px;align-items:center}
+.calls .ch{font:600 16px var(--mono);color:var(--mute);padding:0 14px 2px}
+.calls .cr{border:2px solid var(--ink);border-radius:10px;padding:7px 14px;min-height:56px;font-size:20px;line-height:1.3}
+.calls .cr.opt{border:2px dashed var(--faint)}
+.calls .cr .k{font:700 22px var(--mono);color:var(--mute)}
+.calls .cr .s{font-weight:600}
+.calls .cr .c{display:inline-block;font:500 17px/1.4 var(--mono);background:var(--ink);color:#e6edf3;border-radius:6px;padding:5px 10px}
+.calls .cr .c i{font-style:normal;color:#8b949e}
+.calls .cr .w{font:500 17px var(--mono);color:var(--ink)}
+.calls .cr .wh{font:600 16px var(--mono);border-radius:6px;padding:5px 10px;justify-self:start}
+.calls .wh.al{color:var(--hold);background:var(--hold-bg)} .calls .wh.if{color:var(--mute);background:var(--wash)} .calls .wh.ok{color:var(--chg);background:var(--chg-bg)}
+.slbar{display:flex;gap:0;align-items:stretch;background:var(--ink);border-radius:12px;padding:18px 22px 14px;margin-top:2px}
+.slbar .seg{display:flex;flex-direction:column;gap:10px;padding:0 14px;border-left:1px dashed #30363d}
+.slbar .seg:first-child{border-left:none;padding-left:0}
+.slbar .t{font:500 21px var(--mono);color:#e6edf3;white-space:nowrap}
+.slbar .l{font:500 15px var(--mono);color:#8b949e;white-space:nowrap}
+.slbar .pill{background:#5fd7af;color:#0d1117;font-weight:700;padding:0 6px;border-radius:3px;margin-right:8px}
+.slbar .cy{color:#56d4dd}.slbar .or{color:#ffa657}.slbar .gr{color:#3fb950}.slbar .rd{color:#ff7b72}.slbar .dm{color:#6e7681}
+.ctxg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 240px;gap:44px;margin-top:22px}
+.agp{display:flex;flex-direction:column;gap:12px}
+.agp b{font:600 20px var(--mono);color:var(--ink)}
+.agp img{width:100%;border-radius:10px;display:block}
+.agp span{font-size:18px;line-height:1.35;color:var(--mute)}
+.hist{display:flex;flex-direction:column;border-left:2px solid var(--rule);margin-left:6px;padding-left:24px}
+.hist>div{display:grid;grid-template-columns:155px minmax(0,1fr);gap:16px;padding:10px 0;font-size:22px;line-height:1.38;position:relative}
+.hist>div::before{content:"";position:absolute;left:-32px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--ink)}.hist>div:last-child::before{background:var(--hold)}
+.hist>div>b{font:600 19px var(--mono);color:var(--mute);padding-top:3px}
+.hist .mini{display:block;margin:8px 0 0;background:var(--ink);color:#e6edf3;border-radius:8px;padding:10px 14px;font:500 15px/1.5 var(--mono);white-space:pre}
+.hist .now{color:var(--hold);font-weight:600}
+.ctxg .facts{gap:10px}.ctxg .facts>div{border-top:none;background:var(--wash);border-radius:10px;padding:12px 18px;grid-template-columns:150px minmax(0,1fr);gap:14px}.ctxg .facts>div>b{font-size:30px;color:var(--ink);padding-top:0}
+.pg{display:grid;grid-template-columns:minmax(0,1.05fr) 40px minmax(0,0.9fr) 40px minmax(0,1.15fr);align-items:stretch;margin-top:2px}
+.pg .ar{display:flex;align-items:center;justify-content:center;font:600 32px var(--mono);color:var(--mute)}
+.pc{border:2px solid var(--ink);border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:12px;font-size:21px;line-height:1.4;min-height:560px}
+.pc .n{font:700 17px var(--mono);color:var(--mute)}
+.pc>b{font:600 24px var(--mono)}
+.pc .tree{margin:0;background:var(--ink);color:#e6edf3;border-radius:8px;padding:14px 16px;font:500 18px/1.6 var(--mono);white-space:pre}
+.pc .tree .c{color:#8b949e}.pc .tree .k{color:#79c0ff}
+.pc .sm{font-size:18px;color:var(--mute)}
+.pc .stp2{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:baseline}
+.pc .stp2>i{font:700 17px var(--mono);font-style:normal;color:var(--mute)}
+.pc code{font-size:16px;padding:1px 6px;white-space:nowrap}
+.rt{border-top:1px solid var(--rule);padding-top:8px}
+.rt b{display:block;font:600 17px var(--mono);color:var(--mute);margin-bottom:2px}
+.pex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.pex>div{background:var(--wash);border-radius:12px;padding:14px 20px;font-size:20px;line-height:1.4;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.pex code{white-space:nowrap}
+.pex .tg{font:600 16px var(--mono);border-radius:6px;padding:5px 10px;text-align:center}
+.fan{display:grid;grid-template-columns:380px 44px minmax(0,1fr) 44px 580px;align-items:center;margin-top:4px}
+.fan .ar{display:flex;align-items:center;justify-content:center;font:600 32px var(--mono);color:var(--mute)}
+.fan .mn{border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;font-size:20px;line-height:1.4}
+.fan .mn b{font:600 21px var(--mono);white-space:nowrap} .fan .mn .q{color:#c9d1d9;font-size:18px}
+.wk{display:flex;flex-direction:column;gap:8px}
+.wk>div{border:2px solid var(--ink);border-radius:10px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 18px var(--mono)}
+.wk>div span{font:500 15px var(--mono);color:var(--mute);white-space:nowrap}
+.ret{display:flex;flex-direction:column;gap:10px}
+.ret .h{font:600 17px var(--mono);color:var(--mute)}
+.ret pre{margin:0;background:var(--ink);color:#e6edf3;border-radius:10px;padding:14px 16px;font:500 15.5px/1.6 var(--mono);white-space:pre-wrap}
+.ret pre .g{color:#3fb950}.ret pre .r{color:#ff7b72}
+.ret .sm{font-size:18px;line-height:1.4;color:var(--mute)}
+.pr2{display:grid;grid-template-columns:330px 44px minmax(0,1fr);align-items:stretch;margin-top:6px}
+.pr2 .ar{display:flex;align-items:center;justify-content:center;font:600 32px var(--mono);color:var(--mute)}
+.pr2 .st{justify-content:center}
+.pr2 .term{font-size:22px;line-height:1.55;white-space:pre-wrap}
+.hs{display:grid;grid-template-columns:minmax(0,0.8fr) 44px minmax(0,1fr) 44px minmax(0,1.1fr);align-items:center;margin-top:6px}
+.hs .ar{display:flex;align-items:center;justify-content:center;font:600 32px var(--mono);color:var(--mute)}
+.hs .col{display:flex;flex-direction:column;gap:12px}
+.hs .nd{border:2px solid var(--ink);border-radius:12px;padding:18px 22px;font-size:21px;line-height:1.4;display:flex;flex-direction:column;gap:6px}
+.hs .nd b{font:600 22px var(--mono)}
+.hs .nd .n{font:700 16px var(--mono);color:var(--mute)}
+.hs .nd.hot{background:var(--ink);color:#fff}.hs .nd.hot .n{color:#8c959f}
+.hs .nd ul{margin:4px 0 0;padding-left:22px}
+.tsg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;margin-top:6px}
+.tsg .facts>div{grid-template-columns:200px minmax(0,1fr)}
+.tsg .steps{font-size:23px;gap:16px}
+.tsg .steps code{font-size:20px;white-space:nowrap}
+.tsg .plan{margin-top:22px;background:var(--hold-bg);border-radius:10px;padding:14px 18px;font-size:20px;line-height:1.4}
+.tsg .plan b{font:600 18px var(--mono);color:var(--hold);margin-right:8px}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:6px}
+.hdui{background:var(--ink);border-radius:12px;padding:16px 18px;color:#e6edf3;font:500 18px var(--mono);display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+.hdui .ws{display:flex;flex-direction:column;gap:6px}
+.hdui .ws span{padding:8px 10px;border-radius:6px;color:#8b949e}
+.hdui .ws span.on{background:#30363d;color:#fff}
+.hdui .ws .h{font-size:14px;color:#6e7681;padding:0 10px}
+.hdui .tb{display:flex;flex-direction:column;gap:8px}
+.hdui .tb .h{font-size:14px;color:#6e7681}
+.hdui .tb>div{border:1px solid #30363d;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.hdui .s{font:600 14px var(--mono);border-radius:5px;padding:3px 8px}
+.hdui .s.w{background:#0d419d;color:#cae8ff}.hdui .s.b{background:#7d4e00;color:#ffdf5d}.hdui .s.d{background:#196c2e;color:#aff5b4}.hdui .s.i{background:#30363d;color:#c9d1d9}
+.hdcap{font-size:18px;color:var(--mute);margin-top:10px}
+.hd .facts>div{grid-template-columns:220px minmax(0,1fr)}
+.orch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:52px;margin-top:6px}
+.otabs{display:flex;flex-direction:column;gap:12px}
+.ot{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;border:2px solid var(--ink);border-radius:12px;padding:14px 18px;font-size:21px;line-height:1.35}
+.ot .k{font:700 18px var(--mono);color:var(--mute)}
+.ot b{display:block;font:600 22px var(--mono)}
+.ot .r{font:600 15px var(--mono);border-radius:6px;padding:4px 10px;white-space:nowrap}
+.ot.hot{background:var(--ink);color:#fff}.ot.hot .k{color:#8c959f}
+.ot .r.o{background:#fff;color:var(--ink)}.ot .r.d{background:var(--ren-bg);color:var(--ren)}.ot .r.v{background:var(--view-bg);color:var(--view)}
+.ot.sub{margin-left:40px}
+.ocmd{margin-top:16px}
+.nav{position:fixed;bottom:14px;right:18px;display:flex;gap:8px;z-index:9;opacity:.55}
+.nav:hover{opacity:1}
+.nav button{font:500 14px var(--mono);border:1px solid #aab;border-radius:6px;background:#fff;padding:6px 14px;cursor:pointer}
+.hc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:6px}.hch{display:flex;align-items:center;gap:12px}.hch b{font:600 22px var(--mono)}.hcd{font:600 15px var(--mono);border-radius:6px;padding:3px 10px}.hcd.dn{background:var(--wrong-bg);color:var(--wrong)}.hcd.ak{background:var(--chg-bg);color:var(--chg)}.hcm{font-size:17px;color:var(--mute);margin:6px 0 10px}pre.term.hcp{font-size:16px;line-height:1.5;padding:16px 14px;white-space:pre;overflow:hidden}
+.lanes{margin-top:8px}.lane2{display:grid;grid-template-columns:400px 50px minmax(0,1fr) 50px 560px;align-items:stretch}.lane2>.ar{display:flex;align-items:center;justify-content:center;font:600 32px var(--mono);color:var(--mute)}.lw,.lc{border:2px solid var(--ink);border-radius:12px;padding:18px 22px;display:flex;flex-direction:column;gap:6px;font-size:21px;line-height:1.35}.lw{background:var(--ink);color:#fff}.lw span:last-child{color:#c9d1d9}.lt{font:600 16px var(--mono);color:var(--mute)}.lw code{background:#30363d;color:#e6edf3;border-color:#484f58;white-space:nowrap}.lw .lt{color:#8b949e}.lw b{font-size:26px}.lc b{font-weight:500}.lo{display:flex;flex-direction:column;gap:8px}.lo>div{border-radius:10px;padding:10px 16px;font-size:19px;line-height:1.35;flex:1}.lo b{font:600 16px var(--mono);margin-right:10px}.lo .ok{background:var(--hold-bg)}.lo .ok b{color:var(--hold)}.lo .no{background:var(--wrong-bg)}.lo .no b{color:var(--wrong)}.lnk{font:600 17px var(--mono);color:var(--mute);padding:10px 0 10px 24px}
+.tryg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;margin-top:6px}pre.term.tryp{font-size:18px;line-height:1.5;padding:22px 24px;white-space:pre}.trys{display:flex;flex-direction:column;gap:22px}.trys>div{border-top:2px solid var(--ink);padding-top:12px;font-size:21px;line-height:1.4;color:var(--mute)}.trys b{display:block;font:600 21px var(--mono);color:var(--ink);margin-bottom:6px}.trys ul{margin:4px 0 0;padding-left:22px}.trys li{margin:2px 0}
+.b-new{color:var(--ink);background:var(--wash);border:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:16px 40px;margin-top:36px;font-size:24px;color:var(--mute)}.legend>span{display:flex;align-items:center;gap:12px}
+.lessons{display:flex;flex-direction:column;margin-top:10px}.lessons>div{display:grid;grid-template-columns:80px 660px minmax(0,1fr);gap:28px;align-items:baseline;padding:26px 0;border-top:2px solid var(--ink)}.lessons .ln{font:700 44px var(--mono);color:var(--hold)}.lessons b{font-size:34px;line-height:1.2}.lessons>div>span:last-child{font-size:27px;line-height:1.4;color:var(--mute)}
+.ipf{display:grid;grid-template-columns:500px 56px minmax(0,1fr) 56px 470px;align-items:center;margin-top:6px}
+.ipf>.ar{display:flex;align-items:center;justify-content:center;font:600 34px var(--mono);color:var(--mute)}
+.ipr{background:var(--ink);color:#fff;border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:10px;font-size:20px;line-height:1.4}
+.ipr .n{font:700 16px var(--mono);color:#8c959f}.ipr>b{font:600 26px var(--mono)}.ipr>span{color:#c9d1d9}
+.ipr pre{margin:4px 0 0;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 14px;font:500 16px/1.6 var(--mono);color:#e6edf3;white-space:pre}.ipr pre i{font-style:normal;color:#8b949e}
+.ipd{display:flex;flex-direction:column;gap:12px}
+.ipd .hd{font:600 16px var(--mono);color:var(--mute);text-align:center;white-space:nowrap}
+.ipd>div{border:2px solid var(--ink);border-radius:12px;padding:14px 18px;font-size:19px;line-height:1.4;color:var(--mute)}
+.ipd>div b{display:flex;justify-content:space-between;gap:10px;font:600 21px var(--mono);color:var(--ink);margin-bottom:4px}
+.ipd>div b span{font:600 14px var(--mono);border-radius:6px;padding:3px 8px;background:var(--wash);color:var(--mute);white-space:nowrap}
+.ipd q{display:block;margin-top:6px;font:500 17px var(--mono);color:var(--ink);quotes:"\201C" "\201D"}
+.ipo{border:2px solid var(--hold);border-radius:14px;overflow:hidden;background:#fff}
+.ipo .h{background:var(--hold-bg);padding:18px 22px}.ipo .h b{display:block;font:600 24px var(--mono);color:var(--hold)}.ipo .h span{font-size:19px;color:var(--mute)}
+.ipo>div:not(.h){padding:14px 22px;border-top:1px solid var(--rule);font-size:19px;line-height:1.4;color:var(--mute)}.ipo>div:not(.h) b{display:block;font:600 19px var(--mono);color:var(--ink)}
+.ipru{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin-top:34px}
+.ipru>div{border-top:3px solid var(--ink);padding-top:12px;font-size:23px;line-height:1.4;color:var(--mute)}.ipru b{display:block;font:600 22px var(--mono);color:var(--ink);margin-bottom:4px}
+.ipk{font:600 17px var(--mono);color:var(--mute);margin-top:30px}
+.tt{color:#fff;display:flex;flex-direction:column;justify-content:center}
+.ttk{font:600 24px var(--mono);color:#3fb950;letter-spacing:.02em;margin-bottom:28px}
+.ttl{font-size:124px;line-height:1.02;font-weight:700;letter-spacing:-.025em;margin:0 0 30px;max-width:1500px;color:#fff}
+.tts{font-size:40px;line-height:1.35;color:#c9d1d9;max-width:1350px;margin:0}
+.ttbar{display:flex;gap:8px;margin-top:72px}.ttbar i{flex:1;height:14px;border-radius:4px}
+.ttm{display:flex;gap:96px;margin-top:44px;font-size:24px;line-height:1.4;color:#8c959f}.ttm b{display:block;font-size:30px;color:#fff;font-weight:600;margin-bottom:2px}
+.hub{display:grid;grid-template-columns:400px 50px minmax(0,1fr) 50px 470px;align-items:stretch;margin-top:6px}
+.hub>.ar{display:flex;align-items:center;justify-content:center;font:600 34px var(--mono);color:var(--mute)}
+.hub .side{display:flex;flex-direction:column;gap:12px}
+.hub .side .hd{font:600 16px var(--mono);color:var(--mute);white-space:nowrap}
+.hub .side>div{border:2px solid var(--ink);border-radius:12px;padding:14px 18px;font-size:19px;line-height:1.4;color:var(--mute)}
+.hub .side>div b{display:block;font:600 19px var(--mono);color:var(--ink);margin-bottom:3px}
+.hub .core{background:var(--ink);color:#e6edf3;border-radius:14px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.hub .core .n{font:700 16px var(--mono);color:#8c959f}.hub .core>b{font:600 26px var(--mono);color:#fff}
+.hub .fd{display:grid;grid-template-columns:150px 90px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid #30363d;font-size:18px;line-height:1.35;color:#c9d1d9}
+.hub .fd code{background:none;border:none;padding:0;color:#79c0ff;font-size:18px}.hub .fd .c{font:700 20px var(--mono);color:#3fb950;text-align:right}
+.hub .core .ft{margin-top:auto;font-size:17px;line-height:1.4;color:#8b949e}
+.hubn{margin-top:26px;font-size:22px;line-height:1.45;color:var(--mute)}.hubn b{color:var(--ink)}
+.hk2{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:28px;margin-top:4px}
+.hkc{border:2px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.hkc .h{padding:12px 20px;font:600 18px var(--mono)}
+.hkc.old .h{background:var(--wrong-bg);color:var(--wrong)}.hkc.new{border-color:var(--ink)}.hkc.new .h{background:var(--ink);color:#fff}
+.hkc ul{margin:0;padding:14px 20px 16px 40px;display:flex;flex-direction:column;gap:8px;font-size:20px;line-height:1.4;color:var(--mute)}
+.hkc ol{margin:0;padding:14px 20px 12px 44px;display:flex;flex-direction:column;gap:8px;font-size:20px;line-height:1.4}
+.hkc ol li::marker{font:700 18px var(--mono);color:var(--mute)}
+.hkc .fo{margin:auto 20px 14px;font-size:17px;color:var(--mute)}
+.hk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+.hk3>div{border-top:3px solid var(--ink);padding-top:10px;font-size:18px;line-height:1.4;color:var(--mute);display:flex;flex-direction:column;gap:8px}
+.hk3 b{font:600 19px var(--mono);color:var(--ink)}
+.hk3 pre{margin:0;background:var(--ink);color:#e6edf3;border-radius:8px;padding:10px 14px;font:500 14.5px/1.5 var(--mono);white-space:pre;overflow:hidden}.hk3 pre i{font-style:normal;color:#8b949e}
+.hdx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:30px}
+.hdx>div{border-radius:12px;padding:16px 22px;font-size:20px;line-height:1.4}
+.hdx>div:first-child{background:var(--wash)}.hdx>div:last-child{border:2px solid var(--ink)}
+.hdx b{display:block;font:600 18px var(--mono);margin-bottom:8px}
+.hdx ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;color:var(--mute)}
+.ac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:6px}
+.acr{display:flex;flex-direction:column;gap:14px}
+.acr .hd,.acx .hd{font:600 17px var(--mono);color:var(--mute)}
+.acrow{display:grid;grid-template-columns:minmax(0,1fr) 44px 300px;align-items:center}
+.acrow .f{border:2px solid var(--ink);border-radius:10px;padding:14px 18px;font:500 22px var(--mono)}
+.acrow .f.any{border-style:dashed;color:var(--mute)}
+.acrow .ar{text-align:center;font:600 30px var(--mono);color:var(--mute)}
+.acrow .a{border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;font-size:18px;line-height:1.3}
+.acrow .a b{font:700 22px var(--mono)}
+.acrow .a.rh{background:var(--ink);color:#c9d1d9}.acrow .a.rh b{color:#fff}
+.acrow .a.wk{background:var(--hold-bg);color:var(--hold)}
+.acx{display:flex;flex-direction:column;gap:14px}
+.acx pre{margin:0;background:var(--ink);color:#e6edf3;border-radius:10px;padding:16px 20px;font:500 17px/1.55 var(--mono);white-space:pre}.acx pre i{font-style:normal;color:#8b949e}
+.acf{display:flex;flex-direction:column}
+.acf>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--rule);font-size:19px;line-height:1.4;color:var(--mute)}
+.acf>div>b{font:600 18px var(--mono);color:var(--ink)}
+.acw{margin-top:28px;background:var(--wash);border-radius:12px;padding:16px 22px;font-size:21px;line-height:1.45;color:var(--mute)}.acw b{color:var(--ink)}
+.nx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:4px}
+.nxc{display:flex;flex-direction:column;gap:8px}
+.nxh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:4px}
+.nxh b{font:700 24px var(--sans)}.nxh span{font:600 16px var(--mono);border-radius:6px;padding:4px 10px}
+.nxc>div{border:1px solid var(--rule);border-radius:10px;padding:10px 14px;font-size:17px;line-height:1.35;color:var(--mute)}
+.nxc>div b{display:block;font:600 18px var(--mono);color:var(--ink);margin-bottom:1px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="nav"><button onclick="go(-1)">&larr;</button><button onclick="go(1)">&rarr;</button></div>
+
+<script>
+{
+const C=(c,t)=>`<span class="b b-${c}">${t}</span>`;
+const V={hold:["hold","Still true"],chg:["chg","Changed"],wrong:["wrong","I was wrong"],ren:["ren","Renamed"],view:["view","Still my view"],num:["chg","Changed"]};
+// Every claim on screen: [stop, verdict, source, said, paraphrase?, today]
+const CL=[
+[1,"chg","Part 2 · 5m","The absolute most important skill… is how you manage your context window.",0,"Opus 5.5 holds a million tokens and I do one task per session, so I rarely think about it. Around 450,000 I save my notes and start fresh. Automatic summarizing (auto-compact) stays off."],
+[1,"hold","Part 2 · 26m","Turn that checkpointing feature off completely… rely on git.",0,"Still off in my settings. Git is still the undo button."],
+[1,"chg","Part 2 · 28m","Sonnet is my daily driver. Opus only for planning, then Sonnet to execute.",1,"Opus 5.5 became the default on every plan in September. I run it at high effort for my own work."],
+[1,"hold","Part 2 · 46m","These are suggestions. If you want to force Claude to do something, that's where we talk about hooks.",0,"The rules I can't afford to have ignored are hooks, and they run in every session."],
+[2,"chg","Part 3 · 14m","The two that we're going to install, probably two of the most important out of the box plugins that you can get…",0,"By Part 5, Superpowers was “very heavy… almost overkill”: too much for most tasks, so I wrote a small skill of my own instead. It's uninstalled, and the Skill Creator plugin is switched off."],
+[2,"num","Part 5 · 16m","This is probably the most useful skill that I've ever created.",0,"My logs say otherwise. grill-me has run 4 times since August 31; session-wrapup has run 149."],
+[2,"hold","Part 5 · 12m","500 skills and you're paying… just to say hello to Claude.",0,"I've removed most of the skills I picked up in the last six months."],
+[7,"hold","Part 8 · 70m","To share skills across a team, ship a plugin with the skills and MCP servers.",1,"It's how Resource Hero works now: one plugin, synced to Claude Code, our cloud tasks and Claude in our Slack (Claude Tag)."],
+[3,"hold","Part 5 · 22m","In almost every case… I always do it in a single threaded way. I don't use the sub agents.",0,"Day to day, still one thread I can watch. Subagents come out when the work splits cleanly, like running Resource Hero's test scenarios in parallel."],
+[3,"view","Part 5 · 62m","Agent teams: a pile of cash that you literally just set on fire.",0,"Agent teams are still experimental and off by default."],
+[3,"hold","Part 6","Telling a subagent “don't edit” is a suggestion. Give it read-only tools and it can't.",1,"Same lesson as hooks vs CLAUDE.md: enforce it, don't ask for it. Leave the shell (Bash) off its tools too: with a shell it can still write files."],
+[3,"view","Part 6","Don't let reviewers see each other's work, or each one skips findings it expects the others to catch.",1,"Still how I run reviews. Subagents can now message each other, so keeping them apart is a choice you have to make."],
+[4,"wrong","Part 4 · 16m","The answer is hooks.",0,"Right idea, wrong word: I called deny rules “hooks”. A deny rule blocks a command by its pattern. A hook is a script that can check the details first. My hard stops today are hooks."],
+[4,"hold","Part 4 · 22m","Your deny list will always take priority over your allow list.",0,"Still true in every mode. But I now have zero deny rules: my hard stops depend on details, like which org, so they're hooks."],
+[4,"chg","Part 4 · 17m","I never want Claude to commit anything to git.",0,"Every /session-wrapup commits its own session's files. git push still asks me."],
+[4,"hold","Part 8 · 8m","Let the agent build the tests, then break the code to make sure they fail.",1,"Part 8 broke the code on purpose and 22 of 44 tests failed, as they should."],
+[5,"chg","Part 9 · 18m","Loops: one minute is the shortest interval, and seven days the longest run.",1,"One minute is still the floor. Recurring tasks now last 30 days (Nov 20), and since April, /loop with no interval picks its own wait."],
+[5,"hold","Part 10 · 43m","All of us are going to have to… give dedicated users to my agent type stuff.",0,"Done for the cloud: our cloud tasks and Claude Tag log in to Salesforce as their own Claude user, with only the permissions each job needs. Claude Code on my machine still runs as me."],
+[5,"ren","Part 9 · 10m","Routines are scheduled tasks connected to a GitHub repo.",1,"Now called cloud scheduled tasks (Nov 25). /routines still works."],
+[5,"hold","Part 10 · 83m","The GitHub triggers are underwhelming. No trigger for a comment on an issue.",1,"They fire on issues, pull requests and releases. Still not on comments."],
+[6,"chg","Parts 1, 3, 4","The CLI won't charge you a token. With MCP there's a token burden.",1,"I use both. MCP connectors for business systems (Salesforce records, Microsoft 365, Slack): 1,513 calls in 30 days. The command line for code work (git, sf, gh): 2,979."],
+[6,"hold","Part 3 · 69m","My personal preference is to never use the GitHub MCP.",0,"The gh CLI everywhere, cloud sessions included."],
+[6,"hold","Part 8 · 81m","Anything I connect in claude.ai is available in Claude Code too.",1,"Every claude.ai connector I use (each one an MCP server) shows up in my terminal."]];
+const colorOf={hold:"var(--hold)",chg:"var(--chg)",num:"var(--chg)",wrong:"var(--wrong)",ren:"var(--ren)",view:"var(--view)"};
+const order=["hold","view","ren","chg","num","wrong"];
+const sorted=[...CL].sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
+const cnt=k=>CL.filter(c=>k.includes(c[1])).length;
+const sign={hold:["",""],view:["",""],chg:["−","+"],num:["−","+"],wrong:["−","+"],ren:["~","+"]};
+const rowCls={hold:"",view:"",chg:"chg",num:"chg",wrong:"wrong",ren:"ren"};
+const rows=s=>`<div class="colhead"><span>Verdict</span><span>What I said</span><span>Today</span></div><div class="rows">`+CL.filter(c=>c[0]===s).map(c=>{const [k,l]=V[c[1]];const sg=sign[c[1]];return `<div class="row ${rowCls[c[1]]}"><div class="v">${C(k,l)}<span class="src">${c[2]}</span></div><div class="said"><span class="sign">${sg[0]}</span><span>${c[4]?`<span class="p">${c[3]}</span>`:`<q>${c[3]}</q>`}</span></div><div class="now"><span class="sign">${sg[1]}</span><span>${c[5]}</span></div></div>`}).join("")+`</div>`;
+
+// Timeline data
+const PARTS=[["1","2026-03-31"],["2","2026-04-21"],["3","2026-05-05"],["4","2026-05-19"],["5","2026-06-16"],["6","2026-07-21"],["7","2026-08-20"],["8","2026-09-29"],["9","2026-10-15"],["10","2026-11-19"],["11","2026-12-08"]];
+const REL=[["2026-04-16","Auto mode on Max"],["2026-04-08","Self-paced /loop"],["2026-04-09","Watch logs live (Monitor)"],["2026-04-16","Cloud code review"],["2026-06-09","Fable 5"],["2026-06-30","Sonnet 5 default (some plans)"],["2026-07-01","Background subagents"],["2026-07-17","Branch a session (/fork)"],["2026-08-07","Sessions message each other"],["2026-09-28","Auto mode by default"],["2026-09-11","Plugin tests"],["2026-09-22","Opus 5.5 default"],["2026-10-01","Mods"],["2026-10-07","Haiku 5.5"],["2026-11-09","Fable 5.2"],["2026-11-25","Routines renamed"]];
+
+const S=[];
+S.push(["Claude with Sally · Part 11",`<div class="secbg"></div><div class="pad tt"><div class="ttk">CLAUDE WITH SALLY · PART 11</div><h1 class="ttl">Revisiting our Claude Code setup</h1><p class="tts">Ten sessions, re-checked: what held, what changed, and what I got wrong.</p><div class="ttbar">${sorted.map(c=>`<i style="background:${colorOf[c[1]]}"></i>`).join("")}</div><div class="ttm"><div><b>Bill Kuehler</b>Co-founder, Resource Hero</div><div><b>Sally ElGhoul</b>Code with Sally</div><div><b>December 8, 2026</b>Part 11 of the series</div></div></div>`]);
+// 1 Title + scorecard
+S.push(["Scorecard",`<div class="pad"><div class="kick">The scorecard</div><h1>Ten sessions, re-checked: <span class="n">${cnt(["hold"])} of ${CL.length}</span> things I said still hold.</h1><p class="lede" style="margin-bottom:34px">I pulled ${CL.length} firm claims I made on air from the transcripts and checked each one against Claude Code today. One block per claim.</p><div class="score">${sorted.map(c=>`<i style="background:${colorOf[c[1]]}" title="${c[2]}"></i>`).join("")}</div><div class="tally"><span style="color:var(--hold)"><b>${cnt(["hold"])}</b>still true</span><span style="color:var(--view)"><b>${cnt(["view"])}</b>still my view</span><span style="color:var(--ren)"><b>${cnt(["ren"])}</b>renamed</span><span style="color:var(--chg)"><b>${cnt(["chg","num"])}</b>changed</span><span style="color:var(--wrong)"><b>${cnt(["wrong"])}</b>wrong</span></div></div>`]);
+// 2 Timeline
+S.push(["The pace",`<div class="pad"><div class="kick">March to December 2026</div><h1><span class="n">${REL.length} releases</span> I'd have had to mention landed between our sessions.</h1></div><div class="tl"><svg id="tl"></svg></div>`]);
+// 3 How to read
+S.push(["How to read this",`<div class="pad"><div class="kick">How each section works</div><h1>Read it like a code review of my own opinions.</h1><div class="rows" style="margin-top:40px">
+<div class="row chg"><div class="v">${C("chg","Changed")}<span class="src">Part · minute</span></div><div class="said"><span class="sign">−</span><span>The old line: what I said on air, quoted from the recording. Italic means paraphrased.</span></div><div class="now"><span class="sign">+</span><span>The new line: what's true today, dated when a release changed it.</span></div></div>
+<div class="row"><div class="v">${C("hold","Still true")}<span class="src">Part · minute</span></div><div class="said"><span class="sign"></span><span>No diff: the claim stands.</span></div><div class="now"><span class="sign">✓</span><span>The evidence that it still holds, often from my own settings.</span></div></div></div>
+<div class="legend"><span>${C("hold","Still true")}the claim stands</span><span>${C("view","Still my view")}an opinion I'd repeat</span><span>${C("ren","Renamed")}same thing, new name</span><span>${C("chg","Changed")}the facts or my habits moved</span><span>${C("wrong","I was wrong")}it wasn't right when I said it</span></div>
+<p class="lede" style="margin-top:36px">Nine sections, in roughly the order we learned them, then a wrap-up.</p></div>`]);
+const classifier=["How auto mode decides",`<div class="pad"><div class="kick">02 · Permission modes · how auto mode decides</div><h1>Auto mode doesn't take Claude's word for it. A second model reviews each risky action first.</h1>
+<div class="cf">
+<div class="st"><span class="n">1</span><b>Your rules</b><span>Allow, ask and deny rules resolve first. Deny always wins. Allow-everything rules like <code>Bash(*)</code> are ignored.</span></div><div class="ar">→</div>
+<div class="st"><span class="n">2</span><b>Safe by default</b><span>Read-only actions and edits inside your working folder run without review.</span></div><div class="ar">→</div>
+<div class="st hot"><span class="n">3</span><b>The classifier</b><span>A separate model (<a href="https://code.claude.com/docs/en/permission-modes#default-classifier-model" style="color:#79c0ff;text-decoration:none">Sonnet 5 by default ↗</a>) looks for actions that go beyond what you asked, touch systems it doesn't recognise, or follow instructions hidden in something Claude read.</span></div><div class="ar">→</div>
+<div class="outs"><div class="out" style="background:var(--hold-bg);color:var(--hold)">Runs</div><div class="out" style="background:var(--wrong-bg);color:var(--wrong)">Blocked: Claude gets the reason. Approve it in /permissions › Recently blocked and Claude may retry that one action <a href="https://code.claude.com/docs/en/auto-mode-config#review-denials" style="color:var(--ren);text-decoration:none">↗</a></div><div class="out" style="background:var(--chg-bg);color:var(--chg)">Your “always ask” rules still ask you</div></div></div>
+<div class="ex tight"><div><div class="exh" style="color:var(--wrong)">Blocked by default · what it stopped for me, last 30 days</div><div class="chips"><span>merging a PR no one approved ×3</span><span>stopping programs it didn't start ×3</span><span>installing something that runs in the background ×2</span><span>queries against a production org ×2</span><span>a production deploy ×1</span><span>overwriting git history (force push) ×1</span><span>deleting a record in another system ×2</span><span>sending private data out (always blocked)</span></div></div>
+<div><div class="exh" style="color:var(--hold)">Allowed by default</div><div class="chips ok"><span>edits in your repo</span><span>installing dependencies the repo declares</span><span>read-only web requests</span><span>pushing to any branch of this repo</span><span>using an API key with the service it belongs to</span></div></div></div>
+<div class="fx" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>It hands control back</b>“If the classifier blocks an action 3 times in a row or 20 times total, auto mode pauses and Claude Code resumes prompting. Approving the prompted action resumes auto mode.” <a href="https://code.claude.com/docs/en/permission-modes#when-auto-mode-falls-back" style="color:var(--ren);text-decoration:none">Docs ↗</a></div><div><b>The fine print</b>“Auto mode reduces permission prompts but does not guarantee safety. Use it for tasks where you trust the general direction, not as a replacement for review on sensitive operations.” <a href="https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode" style="color:var(--ren);text-decoration:none">Docs ↗</a></div></div></div>`];
+const autoCfg=["See it, then teach it",`<div class="pad"><div class="kick">02 · Permission modes · configuring auto mode</div><h1>Out of the box, the classifier trusts only the repo I'm in. Two commands fix that.</h1>
+<div class="ac">
+<div><div class="exh">1 · See what it's using</div>
+<pre class="term"><span class="pr">$</span> claude auto-mode config   <span class="c"># JSON, summarized</span>
+<span class="k">allow</span>        16 rules    <span class="c">run without review</span>
+<span class="k">soft_deny</span>    72 rules    <span class="c">blocked unless you allow</span>
+<span class="k">hard_deny</span>     1 rule     <span class="c">always blocked</span>
+<span class="k">environment</span>  21 entries  <span class="c">what counts as yours</span>
+  Organization: <span class="w">None configured</span>
+  Source control: <span class="w">The trusted repo and its remote(s) only</span>
+  CI/CD deploy targets: <span class="w">None configured</span></pre>
+<p class="cap">I haven't configured it, so every line is a built-in default. To the classifier, my Salesforce orgs and our other GitHub repos are strangers. Only the repo I'm in is trusted.</p></div>
+<div><div class="exh">2 · Teach it: <code>/auto-mode-setup</code></div>
+<ol class="steps"><li>Asks how you use the project</li><li>Reads your CLAUDE.md, README, config files, git remotes and allow rules, plus the sites and commands used in recent sessions here. <b>Never your messages.</b></li><li>Optional scans: shell history, other repos in your home folder</li><li>Shows one draft. Accept or discard it as a whole</li><li>Saves it to <code>~/.claude/settings.json</code>, then offers to remove allow rules that auto mode ignores</li></ol>
+<div class="draft"><span class="dl">An entry it would draft for me</span>"Source control: github.com/Resource-Hero and all repos under it"</div></div></div>
+<div class="sub"><span><code>defaults</code> the built-in rules</span><span><code>config</code> what's in effect now</span><span><code>critique</code> flags vague, redundant or over-blocking rules</span><span><code>reset</code> back to defaults</span><span class="nt">If it blocks you several times before you've run setup, Claude Code offers to run it.</span><span class="nt"><b style="color:var(--ink)">Gotchas:</b> these settings only work in <code>~/.claude/settings.json</code>, not in a project's settings. Keep <code>"$defaults"</code> in any list you set, or you lose the built-in rules.</span></div>
+<p class="docref">Docs: <a href="https://code.claude.com/docs/en/auto-mode-config">code.claude.com/docs/en/auto-mode-config</a></p></div>`];
+const ourRules=["Our rules",`<div class="pad"><div class="kick">02 · Permission modes · our rules</div><h1>68 allow, 3 ask, 0 deny. My hard stops are hooks instead.</h1>
+<div class="rl">
+<div class="lane"><div class="lh" style="background:var(--hold-bg);color:var(--hold)"><b>68</b>allow<span>Run without asking</span></div>
+<div class="li"><b>29</b>shell commands: <code>ls</code>, <code>rg</code>, <code>jq</code>, <code>git</code>, <code>sf data</code>, <code>sf apex</code>, <code>sf project</code></div>
+<div class="li"><b>23</b>websites: Salesforce help and developer docs, Stripe, Anthropic, Buffer</div>
+<div class="li"><b>10</b>read paths: my projects, cases, skills</div>
+<div class="li"><b>4</b>Slack reads, plus web search</div>
+<div class="li dim">File edits: only in <code>/tmp</code>. Auto mode already allows edits in the folder I'm working in.</div></div>
+<div class="lane"><div class="lh" style="background:var(--chg-bg);color:var(--chg)"><b>3</b>ask<span>Always ask me, even in auto mode</span></div>
+<div class="li"><code>git push</code><br>anything leaving my machine</div>
+<div class="li"><code>gh issue create</code><br>anything public with my name on it</div>
+<div class="li">Create a record in our Salesforce org<br>anything written to production</div></div>
+<div class="lane"><div class="lh" style="background:var(--wrong-bg);color:var(--wrong)"><b>0</b>deny<span>Never run</span></div>
+<div class="li">None. A deny rule matches a command pattern and nothing else.</div>
+<div class="li dim">My hard stops depend on details: which org, which Slack channel, which kind of git command. A hook can check those.</div></div>
+<div class="lane hk"><div class="lh"><b>21</b>hook rules<span>Made with hookify. Checked on every action, in every session</span></div>
+<div class="li"><b>11</b>mail and messages: send, reply, forward, drafts, Teams, auto-reply</div>
+<div class="li"><b>3</b>publishing: Buffer posts, GitHub comments</div>
+<div class="li"><b>2</b>git: discarding work, rewriting history</div>
+<div class="li"><b>2</b>keep Slack and Stripe read-only</div>
+<div class="li"><b>2</b>other: merging pull requests and changing the live website stay with me</div><div class="li"><b>1</b>warning, not a block: working in a git repo outside my projects</div></div>
+</div></div>`];
+const wrapup=["How session-wrapup works",`<div class="pad"><div class="kick">03 · Skills · the one that runs every day</div><h1>When a session matters, it ends with <code>/session-wrapup</code>, so nothing important lives only in the chat.</h1>
+<div class="wf">
+<div class="st"><span class="n">1 · REVIEW</span><b>What happened?</b>Done, decided, still open. The file list comes from this chat's own edits, not every changed file in the repo.<span class="o">it limits what step 4 commits</span></div><div class="ar">→</div>
+<div class="st"><span class="n">2 · RECORD</span><b>Decisions and state</b>Lasting choices become decision notes. Project and case notes get updated through their own scripts.<span class="o">442 decisions since March</span></div><div class="ar">→</div>
+<div class="st hot"><span class="n">3 · FIX</span><b>What went wrong?</b>If I corrected Claude, it proposes a hook or a check so it can't happen again. A written rule is the last resort.<span class="o">16 fixes so far, only 1 a written rule</span></div><div class="ar">→</div>
+<div class="st"><span class="n">4 · COMMIT</span><b>Only this session's files</b>Committed one file at a time. Changes from other sessions are reported and left alone.<span class="o">a changelog, not a diary</span></div><div class="ar">→</div>
+<div class="st"><span class="n">5 · SAVE</span><b>Summary and cost</b>A dated note, plus what the session would have cost at API prices.<span class="o">714 session notes since March</span></div></div>
+<div class="fx big" style="margin-top:36px">
+<div><span class="stp">steps 1 + 4</span><b>Why: I run several sessions at once</b>Often in the same repo. Committing only this chat's files means one session never commits another's half-finished work.</div>
+<div><span class="stp">steps 2 + 5</span><b>Why: I can clear without fear</b>Part 2's rule was “manage your context window”. When the decisions, state and summary are on disk, <code>/clear</code> loses nothing. “Where did we leave off?” reads the note back next time.</div>
+<div><span class="stp">step 3</span><b>Why: my setup gets better</b>Every mistake I catch can become a hook. Each fix notes the model it was for, so I can drop it when a newer model doesn't need it.</div></div><p class="docref" style="margin-top:22px">A portable version, minus my own scripts: Sessions/ClaudeCode/Session011/.claude/skills/session-wrapup</p></div>`];
+const wrapCalls=["What session-wrapup calls",`<div class="pad"><div class="kick">03 · Skills · inside session-wrapup, step by step</div><h1>One command, ten steps, eight scripts. Half the steps skip themselves when there's nothing to record.</h1><div class="calls"><div class="ch"><span>#</span><span>Step</span><span>The call</span><span>Writes to</span><span>Runs when</span></div><div class="cr"><span class="k">1</span><span class="s">Review the session</span><span><span class="c">reads this conversation's own edits</span></span><span class="w">the session's file list</span><span class="wh al">always</span></div><div class="cr opt"><span class="k">2</span><span class="s">Record decisions</span><span><span class="c">decision.py new <i>--domain --title --why</i></span></span><span class="w">agent-hub/decisions/</span><span class="wh if">lasting choices only</span></div><div class="cr opt"><span class="k">3</span><span class="s">Update projects</span><span><span class="c">project_state.py list-open<br>project_state.py set <i>&lt;slug&gt; --summary</i></span></span><span class="w">the project's PROJECT.md</span><span class="wh if">a project was touched</span></div><div class="cr opt"><span class="k">4</span><span class="s">Update cases</span><span><span class="c">case_state.py set <i>&lt;case&gt;</i> + an appended entry</span></span><span class="w">cases/case-N/notes.md</span><span class="wh if">Resource Hero work</span></div><div class="cr opt"><span class="k">5</span><span class="s">Update reference notes</span><span><span class="c">a targeted Edit</span></span><span class="w">exec-assist/context/</span><span class="wh if">lasting changes only</span></div><div class="cr opt"><span class="k">6</span><span class="s">Fix what went wrong</span><span><span class="c">harness_fix.py add <i>--failure --fix-type --model</i></span></span><span class="w">agent-hub/harness/fixes.jsonl</span><span class="wh ok">after my OK</span></div><div class="cr"><span class="k">7</span><span class="s">Commit</span><span><span class="c">git add <i>&lt;each path&gt;</i> · git commit</span></span><span class="w">exec-assist and dotfiles repos</span><span class="wh al">this session's files</span></div><div class="cr"><span class="k">8</span><span class="s">Check for stray changes</span><span><span class="c">drift-check.sh <i>→ git status, last 10 notes,</i><br>task_state.py list-open</span></span><span class="w">a report; a follow-up task if it keeps happening</span><span class="wh al">always, read-only</span></div><div class="cr"><span class="k">9</span><span class="s">Cost and summary</span><span><span class="c">cost_state.py current<br>save-archive.sh <i>--summary --projects --cases</i></span></span><span class="w">agent-hub/costs/, agent-hub/sessions/</span><span class="wh al">always</span></div><div class="cr"><span class="k">10</span><span class="s">End marker</span><span><span class="c">prints SESSION WRAPPED</span></span><span class="w">the screen: safe to /clear</span><span class="wh al">always</span></div></div></div>`];
+const ctxNow=["What I watch now",`<div class="pad"><div class="kick">01 · Context and models · what I watch now</div><h1>I barely watch context now. One status line, one limits panel, and a fresh session around 450k tokens.</h1>
+<div class="slbar">
+<div class="seg"><span class="t"><span class="pill">WK</span><span class="cy">Opus 5.5</span></span><span class="l">account · model</span></div>
+<div class="seg"><span class="t"><span class="or">HIGH</span> <span class="dm">·</span> <span class="gr">think</span> <span class="dm">·</span> Concise</span><span class="l">effort · thinking · style</span></div>
+<div class="seg"><span class="t"><span class="dm">[</span>5H <span class="gr">23%</span><span class="dm">]</span> <span class="dm">[</span>7D <span class="gr">41%</span><span class="dm">]</span></span><span class="l">plan limits used</span></div>
+<div class="seg"><span class="t"><span class="dm">[</span><span class="rd">+4,392</span> <span class="gr">19%</span> <span class="gr">190.5k</span> <span class="gr">58m</span><span class="dm">]</span></span><span class="l">new · context used · cached · cache expires</span></div>
+<div class="seg"><span class="t dm">~/projects/claude-with-sally</span><span class="l">folder</span></div></div>
+<p class="cap" style="margin:12px 0 0;font-size:22px">Left to right: which account (WK is my personal one) and model, how hard it thinks, how much of my 5-hour and weekly limits I've used, how full the context is, and the folder.</p>
+<div class="ctxg"><div><div class="exh">How my status line grew</div><div class="hist">
+<div><b>Apr · Part 2</b><span>Four rows, built live on the show: <code>/statusline</code> plus one prompt describing each row. Here it is drawing the same session:<span class="mini">[CTX 19%] [5H 23% 10:20p] [7D 41% Sat 1:26p]
+[IN 1.2m +12] [OUT 42.0k +900] [CACHE +4,392 / 190.5k]
+Opus 5.5 (1M context) · HIGH · 1h00m
+~/projects/claude-with-sally · main</span></span></div>
+<div><b>Aug 25</b><span>Added a countdown to when the prompt cache expires.</span></div>
+<div><b>Oct 20</b><span>Tried Flightdeck, an add-on with a whole dashboard panel: context, cost, subagents, every permission check. Cut the status line to one row the same day.</span></div>
+<div><b>Nov 29</b><span class="now">Flightdeck out. The one line stayed.</span></div></div></div>
+<div><div class="exh">How I run sessions now</div><div class="facts">
+<div><b>1M</b><span>tokens of context on Opus 5.5. In Part 2, Sonnet's window was 200k.</span></div>
+<div><b>1 task</b><span>per session, in one thread. The context never fills with three jobs at once.</span></div>
+<div><b>~450k</b><span>is when I save my notes and <code>/clear</code>. Automatic summarizing (auto-compact) stays off.</span></div>
+<div><b>77%</b><span>of my 239 Opus sessions in the last 30 days peaked under 200k. 4% went past 450k.</span></div></div></div><div class="agp"><b>Limits panel</b><img src="assets/omarchy-agents-panel.png" alt="Omarchy Agents panel showing session and weekly limits for each account"><span>Both accounts' limits, on my desktop.</span></div></div></div>`];
+const hubSlide=["agent-hub",`<div class="pad"><div class="kick">03 · Skills · where it all goes</div><h1>agent-hub: where each session writes things down, and where the next one reads them back.</h1>
+<div class="hub">
+<div class="side"><span class="hd">WRITTEN AS WORK HAPPENS</span>
+<div><b>/session-wrapup</b>The summary, the decisions and what the session cost.</div>
+<div><b>/ops-task</b>Follow-ups for later, open until they're done.</div>
+<div><b>A fix after a mistake</b>The hook or check, and the model it was for.</div></div>
+<div class="ar">→</div>
+<div class="core"><span class="n">~/agent-hub · A GIT REPO OF PLAIN FILES</span><b>One folder per kind of record</b>
+<div class="fd"><code>sessions/</code><span class="c">714</span><span>One note per session: summary, folder, next steps</span></div>
+<div class="fd"><code>decisions/</code><span class="c">442</span><span>What we chose, and why</span></div>
+<div class="fd"><code>tasks/</code><span class="c">455</span><span>Follow-ups, open or done</span></div>
+<div class="fd"><code>costs/</code><span class="c">1,173</span><span>What each session cost</span></div>
+<div class="fd"><code>harness/</code><span class="c">16</span><span>Fixes, each with the model it was for</span></div>
+<span class="ft">One script writes and reads each folder, so Claude never edits the files by hand. Backed up to my own git server.</span></div>
+<div class="ar">→</div>
+<div class="side"><span class="hd">READ BACK LATER</span>
+<div><b>“Where did we leave off?”</b>The last notes for this repo, the last chat if it never wrapped up, the project status and git.</div>
+<div><b>“Why did we do it that way?”</b>The decision note, with its reason.</div>
+<div><b>A new model ships</b>The fixes not yet re-tested on it, so the ones it no longer needs can go.</div>
+<div><b>The next wrapup</b>Leftover changes are checked against the last 10 notes. One that keeps showing up gets a follow-up task.</div></div></div>
+<p class="hubn"><b>How Claude finds it:</b> CLAUDE.md maps each folder to the script that reads it. The map loads in every session; the files load only when a question needs them.</p></div>`];
+const pluginSlide=["What a plugin is",`<div class="pad"><div class="kick">04 · Plugins · what a plugin is</div><h1>A plugin is a folder of skills with a name on it. A marketplace is how it travels.</h1>
+<div class="pg">
+<div class="pc"><span class="n">1 · WHAT IT IS</span><b>One folder, many parts</b><pre class="tree">my-plugin/
+  .claude-plugin/plugin.json <span class="c"># needs a "name"</span>
+  <span class="k">skills/</span>&lt;name&gt;/SKILL.md
+  agents/       <span class="c"># subagents</span>
+  hooks/hooks.json
+  .mcp.json     <span class="c"># MCP servers</span>
+  …             <span class="c"># and a few more</span></pre>
+<span class="sm">A <b>mod</b> is a plugin that also changes Claude Code's own screen, such as adding a side panel.</span></div>
+<div class="ar">→</div>
+<div class="pc"><span class="n">2 · MAKE IT</span><b>Build, load, check</b>
+<div class="stp2"><i>1</i><span>Write the skills. Add <code>plugin.json</code>: <code>name</code> is the only required field.</span></div>
+<div class="stp2"><i>2</i><span>Load it for one session: <code>claude --plugin-dir ./my-plugin</code>. After edits, <code>/reload-plugins</code>.</span></div>
+<div class="stp2"><i>3</i><span><code>claude plugin validate</code> checks the structure. <code>claude plugin eval</code> runs test prompts with and without the plugin.</span></div></div>
+<div class="ar">→</div>
+<div class="pc"><span class="n">3 · SHARE IT</span><b>List it in a marketplace</b><span>A git repo with <code>.claude-plugin/marketplace.json</code>, listing one or more plugins. Then pick who gets it:</span>
+<div class="rt"><b>Anyone</b><code>claude plugin marketplace add owner/repo</code> then <code>/plugin install name@marketplace</code></div>
+<div class="rt"><b>A project team</b>Name the marketplace and plugin in the repo's <code>.claude/settings.json</code> and commit it. Each teammate still installs it.</div>
+<div class="rt"><b>A whole org</b>claude.ai › Organization settings › Plugins &amp; skills › Add › Sync from GitHub. Reaches claude.ai, and Claude Code as <code>name@synced</code></div></div></div>
+<div class="pex">
+<div><span class="tg" style="background:var(--ink);color:#fff">Private</span><span><b>rh-claude-plugins</b> · synced to our org. Its 11 skills for our Salesforce org run in our cloud tasks, Claude Tag and Claude Code.</span></div>
+<div><span class="tg" style="background:var(--hold-bg);color:var(--hold)">Public</span><span><b>rh-agent-toolkit</b> · for Resource Hero customers. <code>rh-user</code> and <code>rh-connect</code>, 1.0 on Oct 28; rh-user ships with tests.</span></div></div><p class="docref" style="margin-top:18px">Docs: <a href="https://code.claude.com/docs/en/plugins">code.claude.com/docs/en/plugins</a></p></div>`];
+const ourPlugin=["Our internal plugin",`<div class="pad"><div class="kick">04 · Plugins · our internal plugin</div><h1>One private repo, 11 skills that run our business org, wherever Claude runs.</h1>
+<div class="ipf">
+<div class="ipr"><span class="n">THE REPO · PRIVATE ON GITHUB</span><b>rh-claude-plugins</b><span>One plugin, <b>rhisv-management</b>, with 11 skills.</span>
+<pre>rhisv-checks         <i># weekday schedule</i>
+mismatch-check       <i># Stripe vs licenses</i>
+order-invoice-match  <i># orders ↔ invoices</i>
+inbox-triage         <i># email → Case</i>
+revenue-share        <i># monthly statement</i>
+agent-log            <i># shared memory</i>
+<i>… and 5 more</i></pre></div>
+<div class="ar">→</div>
+<div class="ipd"><span class="hd">every push to main reaches all three</span>
+<div><b>Claude Tag<span>when asked</span></b>In Slack. Anyone on the team can act on a finding:<q>@Claude defer this one until Friday</q></div>
+<div><b>Cloud tasks<span>on a schedule</span></b>RHISV checks every weekday, inbox triage every hour, revenue share once a month.</div>
+<div><b>Claude Code<span>when I'm in it</span></b>On my machine, as <code>rhisv-management@synced</code>.</div></div>
+<div class="ar">→</div>
+<div class="ipo"><div class="h"><b>RHISV</b><span>Our own Salesforce org, where licenses, orders and billing live</span></div>
+<div><b>The Claude user</b>Claude Tag signs in as its own user, not as me.</div>
+<div><b>One permission set per job</b>“RH Agent - &lt;Job&gt;”: only the fields that job touches. No Delete.</div>
+<div><b>Agent Logs</b>What each job remembers between runs, so a defer made in Slack holds in tomorrow's run.</div></div></div>
+<div class="ipk">The rules every skill follows</div>
+<div class="ipru" style="margin-top:8px">
+<div><b>Fields, not tools</b>Skills name the Salesforce data, not the tool, so one skill works in Slack, the cloud and Claude Code.</div>
+<div><b>Nothing private</b>No secrets or customer data in the repo.</div></div></div>`];
+const scenSlide=["Scenario testing",`<div class="pad"><div class="kick">05 · Subagents · where I do use them</div><h1>Where subagents earn their place: seven test scenarios, seven workers, seven short answers.</h1>
+<div class="fan">
+<div class="mn"><b>/rh-scenario-installed</b><span>Installs a released Resource Hero version and checks which rows each user can edit in its grid.</span><span class="q">A second mode runs the same check on my branch: did my change break it?</span></div>
+<div class="ar">→</div>
+<div class="wk"><div>crud-enforcement<span>own scratch org</span></div><div>crud-object-split<span>own scratch org</span></div><div>holiday-override<span>own scratch org</span></div><div>sharing-private-owd<span>own scratch org</span></div><div>sharing-readonly-owd<span>own scratch org</span></div><div>sharing-role-hierarchy<span>own scratch org</span></div><div>sharing-rules<span>own scratch org</span></div></div>
+<div class="ar">→</div>
+<div class="ret"><span class="h">What each worker hands back: its result lines, nothing else</span>
+<pre><span class="g">RH_UI_RESULT</span> scenario=crud-enforcement | alias=sci-crud-enforcement-16.1.2 | users=4 | usersPassed=4 | rowsChecked=12 | rowsFailed=0
+<span class="r">RH_UI_FAIL</span> scenario=crud-enforcement user=CrudEnfForecastEdit row=RW-Row-1 expected=editable got=readonly</pre>
+<span class="sm">The second line is what a failure looks like. The worker reports it and never tries to fix it.</span></div></div>
+<div class="fx big" style="margin-top:40px">
+<div><b>Independent</b>Each scenario builds its own scratch org. Nothing is shared, so nothing has to wait.</div>
+<div><b>Long and dull</b>A fresh package install takes 10 to 15 minutes. Each worker waits in the background, not in my session.</div>
+<div><b>Small answer, few tools</b>Workers run on Sonnet and can only run commands and read files. My context gets seven result lines, not seven install logs.</div></div></div>`];
+const checksSlide=["Checks on every edit",`<div class="pad"><div class="kick">06 · Testing and guardrails · our app repo</div><h1>In the Resource Hero repo, two hooks check Claude's work: a fast one after every edit, a slow one before it can stop.</h1>
+<div class="lanes">
+<div class="lane2"><div class="lw"><span class="lt">Hook 1 · PostToolUse</span><b>After every edit</b><span>Claude edits a file under <code>force-app</code></span></div><div class="ar">→</div>
+<div class="lc"><span class="lt">Checks that file · about a second</span><b><code>prettier</code> formatting</b><b><code>eslint</code> if it's LWC JavaScript</b></div><div class="ar">→</div>
+<div class="lo"><div class="ok"><b>Pass</b>Silent. Claude carries on.</div><div class="no"><b>Fail</b>Claude gets the fix command and fixes it now.</div></div></div>
+<div class="lnk">↓ hook 1 also adds the file to this session's list</div>
+<div class="lane2"><div class="lw"><span class="lt">Hook 2 · Stop</span><b>When Claude tries to finish</b><span>End of every turn</span></div><div class="ar">→</div>
+<div class="lc"><span class="lt">Checks only the files on the list · slower</span><b>Code Analyzer: security and high-severity rules on Apex</b><b><code>jest</code> tests for each LWC that changed</b></div><div class="ar">→</div>
+<div class="lo"><div class="ok"><b>Pass</b>Claude stops. If Apex changed, I'm reminded the Apex tests didn't run.</div><div class="no"><b>Fail</b>Claude isn't allowed to finish yet: the findings go back to it. Only once per turn, so it can't loop forever.</div></div></div>
+</div>
+<div class="fx" style="margin-top:30px">
+<div><b>Old problems pass, new ones don't</b>Code Analyzer already flags 14 issues in older code. They're on a known list. A change that adds a new one is sent back.</div>
+<div><b>It comes with every branch</b>The hooks are committed to the main branch, so every new issue branch has them from the first edit. No setup per branch.</div>
+<div><b>Claude can't skip it</b>Part 2: CLAUDE.md is a suggestion, and hooks are how you force it.</div></div></div>`];
+const hookifySlide=["Making hookify global",`<div class="pad"><div class="kick">06 · Testing and guardrails · making hookify global</div><h1>Hookify only reads rules from the session's folder. A 57-line wrapper makes mine global.</h1>
+<div class="hk2">
+<div class="hkc old"><span class="h">HOOKIFY ON ITS OWN</span><ul>
+<li>Reads <code>.claude/hookify.*.local.md</code> in the folder the session started in.</li>
+<li>My rules sat in one folder, so they only fired in sessions started there.</li>
+<li>A block reached Claude as a bare “Blocked by hook”, with no reason.</li></ul></div>
+<div class="hkc new"><span class="h">WITH MY WRAPPER, policy-guard.py</span><ol>
+<li>Claude calls a command or a connector. A global hook runs <code>policy-guard.py</code>.</li>
+<li>It runs hookify's own engine, pointed at <code>~/.claude/policy</code> instead of the session's folder.</li>
+<li>Hookify finds my 21 rules there, so they apply in every session.</li>
+<li>When a rule blocks, the wrapper passes its message on as the reason Claude reads.</li></ol>
+<span class="fo">If hookify is missing or errors, the call goes ahead and I see a notice.</span></div></div>
+<div class="hk3">
+<div><b>Register it once</b><span>In <code>~/.claude/settings.json</code>, so it runs everywhere:</span><pre>"PreToolUse": [{
+  "matcher": "Bash|mcp__.*",
+  "hooks": [{ "type": "command",
+    "command": "~/.claude/hooks/policy-guard.py" }]
+}]</pre></div>
+<div><b>A rule is a small file</b><span>One of the 21, trimmed:</span><pre><i>hookify.block-email-send.local.md</i>
+name: block-email-send
+action: block
+tool_matcher: …outlook_send_mail|…forward_mail
+---
+Outbound email blocked. Draft it instead.
+<i>…then what to do instead</i></pre></div>
+<div><b>Where they live</b><span><code>~/.claude/policy</code> links to my dotfiles repo, so the rules are versioned and backed up.</span><span>Write a new one with <code>/hookify</code> in any project, then move the file there. Rules in a project's own <code>.claude/</code> still work for that project.</span></div></div><p class="docref">Hookify, Anthropic's official plugin: <a href="https://github.com/anthropics/claude-plugins-public/tree/main/plugins/hookify">github.com/anthropics/claude-plugins-public/tree/main/plugins/hookify</a></p></div>`];
+const hooksCode=["Inside the hooks",`<div class="pad"><div class="kick">06 · Testing and guardrails · inside the hooks</div><h1>Each hook is a short script: Claude's next action goes in, and allow, ask or block comes out.</h1><div class="hc"><div class="hcc"><div class="hch"><b>block-secrets.py</b><span class="hcd dn">blocks</span></div><div class="hcm">Stops Claude reading or printing passwords and API keys</div><pre class="term hcp">SECRET_NAME = re.compile(r"^(\\.env(\\..+)?|secrets\\.fish"
+                         r"|.*\\.secrets|\\.netrc)$")
+CRED_VAR = re.compile(
+    r"\\$\\{?\\w*(KEY|SECRET|TOKEN|PASSWORD)S?\\b", re.I)
+
+def decide(data):
+    tool, ti = data["tool_name"], data["tool_input"]
+    if tool == "Read" and is_secret(ti["file_path"]):
+        return "Read of a secret file"
+    if tool == "Bash":
+        <span class="c"># a secret file as an argument? a bare \`env\`?</span>
+        <span class="c"># echo $SOME_TOKEN?</span>
+        return check_bash(ti["command"], data["cwd"])
+
+reason = decide(json.load(sys.stdin))
+if reason:
+    print(json.dumps({"hookSpecificOutput": {
+        "permissionDecision": "deny",
+        "permissionDecisionReason": reason}}))</pre></div><div class="hcc"><div class="hch"><b>policy-guard.py</b><span class="hcd dn">blocks</span></div><div class="hcm">Runs my 21 hookify rules in every session</div><pre class="term hcp"><span class="c"># hookify only reads rules from the session's folder.</span>
+<span class="c"># Run its engine from ~/.claude/policy instead.</span>
+p = subprocess.run([python, hookify_pretooluse],
+        input=raw, cwd=POLICY_DIR, timeout=8)
+out = json.loads(p.stdout)
+if denied and not reason:
+    <span class="c"># hookify's message never reached Claude</span>
+    reason = out["systemMessage"]
+print(json.dumps(out))
+<span class="c"># hookify missing or erroring: allow (fail open)</span></pre><div class="hcm" style="margin-top:12px">One of the rule files it runs:</div><pre class="term hcp">---  hookify.block-git-history-rewrite.local.md
+event: bash
+pattern: \\bgit\\s+...(push ... --force|rebase|
+         commit ... --amend|reset --hard|...)
+action: block
+---
+Git history rewrite blocked. Ask Bill to run it.</pre></div><div class="hcc"><div class="hch"><b>sf-org-gate.py</b><span class="hcd ak">asks</span></div><div class="hcm">Asks me before any Salesforce change outside a scratch org</div><pre class="term hcp">WRITE = re.compile(r"\\bsf\\s+(project\\s+deploy\\s+"
+  r"(start|quick|resume)|data\\s+(create|update|"
+  r"delete|upsert|import)|apex\\s+run(?!\\s+test)|...)")
+
+def decide(cmd, cwd):
+    for seg in split_on_separators(cmd):
+        if not WRITE.search(seg):
+            continue
+        org = target_org(seg) or default_org(cwd)
+        if not org:
+            return "no target org found"
+        if not is_scratch(org):  <span class="c"># ~/.sfdx/&lt;user&gt;.json</span>
+            return f"{org} is not a scratch org"
+
+if reason:
+    print(json.dumps({"hookSpecificOutput": {
+        "permissionDecision": "ask",
+        "permissionDecisionReason": reason}}))</pre></div></div><p class="cap" style="margin-top:18px">Trimmed for the slide. If a hook script itself crashes, it doesn't block anything: my normal permission rules still decide.</p></div>`];
+const tryOrch=["Try the four-agent loop",`<div class="pad"><div class="kick">07 · Agents that run without me · try it yourself</div><h1>One prompt to tab 1: Claude writes a date calculator, and two other models review it before it ships.</h1><div class="tryg"><div><div class="exh">The prompt for tab 1</div><pre class="term tryp">You run this Herdr workspace. Project: business-days. Org: cws.
+Agents: dev (Claude Sonnet 5.5, medium effort), agy (Antigravity,
+Gemini 4 Neon, medium), codex (Codex, GPT-6.2-Sol, medium).
+
+Feature: a standalone Apex class, BusinessDays.
+  addBusinessDays(Date start, Integer days, Set&lt;Date&gt; holidays)
+  businessDaysBetween(Date a, Date b, Set&lt;Date&gt; holidays)
+Saturday and Sunday are off, plus any date in holidays. Use no
+objects, fields, custom settings or data from the org.
+
+1. Have dev write the class and its tests. Don't deploy yet.
+2. Send the code to agy and codex separately, read-only. Neither
+   knows the other exists. Ask for: correctness on edge cases,
+   other users' locales, input checks, and whether the tests
+   prove it.
+3. Pass both reviews to dev word for word. Repeat until neither has
+   a blocking finding, three rounds at most. /clear a long tab.
+4. Then have dev deploy only these classes to cws and run the tests.
+5. Report back: what was built, each round's findings, test results.</pre></div><div class="trys"><div><b>Why this feature</b>It stands alone: one class and its tests, nothing it needs from the org. And dates are easy to get subtly wrong, so the reviewers have something to find.</div><div><b>What a good review catches</b><ul><li><code>toStartOfWeek()</code> follows the user's locale: Sunday in the US, Monday in the UK</li><li>A start date that falls on a weekend or a holiday</li><li>A holiday on a Saturday counted as an extra day off</li><li>Zero, negative or null inputs</li><li>Tests that never run as a user in another locale</li></ul></div><div><b>Expect one stop</b><code>cws</code> is a Developer Edition org, not a scratch org, so once the reviewers are done, dev's deploy waits for my OK: sf-org-gate asks before any change outside a scratch org.</div></div></div></div>`];
+const auditSlide=["My guardrail audit",`<div class="pad"><div class="kick">06 · Testing and guardrails · I audited my own setup</div><h1>On November 29 I audited my own guardrails. They had four holes.</h1>
+<div class="colhead"><span>Area</span><span>What the audit found</span><span>What runs now</span></div><div class="rows tight">
+<div class="row wrong"><div class="v">${C("wrong","Scope")}</div><div class="said"><span class="sign">−</span><span>My hookify rules only worked in sessions started in one folder.</span></div><div class="now"><span class="sign">+</span><span>All 21 rules run in every session, from any folder.</span></div></div>
+<div class="row wrong"><div class="v">${C("wrong","Reasons")}</div><div class="said"><span class="sign">−</span><span>A block reached Claude as a bare “Blocked by hook”, with no reason.</span></div><div class="now"><span class="sign">+</span><span>Every block says why, so Claude can pick a safe route.</span></div></div>
+<div class="row wrong"><div class="v">${C("wrong","Secrets")}</div><div class="said"><span class="sign">−</span><span>The secrets hook blocked any command with “.env” in it. 9 of its last 11 blocks were false alarms.</span></div><div class="now"><span class="sign">+</span><span>It blocks only real secret files, environment dumps and printed keys, and says which rule fired. Using a key is still fine.</span></div></div>
+<div class="row wrong"><div class="v">${C("wrong","Allow list")}</div><div class="said"><span class="sign">−</span><span>It pre-approved deploys, data writes and git push, to any org.</span></div><div class="now"><span class="sign">+</span><span>Salesforce writes pass on scratch orgs only and ask otherwise. Push asks. Email, Slack and Teams stay blocked.</span></div></div></div>
+<p class="lede" style="margin-top:28px;font-size:23px">Each fix is now logged with the model it was for: 16 so far, only 1 of them a written rule.</p></div>`];
+const auditPrompt=["Run it yourself",`<div class="pad"><div class="kick">06 · Testing and guardrails · run it on your setup</div><h1>Run the same audit on your own setup and model: <code>/doctor</code> first, then one prompt.</h1>
+<div class="pr2">
+<div class="st"><span class="n">1 · HOUSEKEEPING</span><b>/doctor</b>Built in. Shows unused skills, MCP servers and plugins against their context cost, and flags slow hooks. <code>/doctor prompt-audit</code> checks CLAUDE.md and skills for outdated instructions.<span class="n" style="margin-top:10px">2 · THE AUDIT</span><b>The prompt →</b>Checks what your setup assumes about the model, what Claude keeps getting wrong, and which rules should be hooks.</div>
+<div class="ar">→</div>
+<pre class="term"><span class="k">Audit my Claude Code setup against the model I use today.
+Fix gaps with hooks and checks, not more instructions.</span>
+
+1. <span class="w">Map my setup:</span> CLAUDE.md, hooks, permissions, skills, model. What does each
+   part assume the model can't do? Does that still hold today?
+2. Run two read-only subagents in parallel:
+   - <span class="w">Repeat mistakes:</span> my last 14 days of transcripts. What did I correct
+     more than once, why didn't a guard catch it, and what fix would?
+   - <span class="w">Rule audit:</span> which rules should be hooks, load on demand, or go?
+     Which blocks don't say why?
+3. Put the findings on one page, each with a recommended fix. I decide each one.
+4. Apply what I approve. Log each fix with the model it was for,
+   and re-test it when I change models.</pre></div>
+<p class="docref">Full version: Sessions/ClaudeCode/Session011/prompts/guardrail-audit.md</p></div>`];
+const homeSlide=["My home server",`<div class="pad"><div class="kick">07 · Agents that run without me · my home server</div><h1>A third place to run agents: a machine at home that never sleeps, and I can reach it from anywhere.</h1>
+<div class="hs">
+<div class="col"><div class="nd"><span class="n">AT HOME</span><b>My laptop</b>On the same network as the server.</div><div class="nd"><span class="n">AWAY</span><b>Laptop or phone</b>Anywhere with internet.</div></div>
+<div class="ar">→</div>
+<div class="nd hot"><span class="n">THE KEY CONNECTOR</span><b>Tailscale</b>A private network between my own devices. The server is reachable from anywhere, and nothing is opened to the internet.</div>
+<div class="ar">→</div>
+<div class="nd"><span class="n">AT HOME, ALWAYS ON</span><b>My home server</b><ul><li>Linux (Omarchy), Claude Code and Herdr</li><li>Herdr keeps each session running</li><li>I disconnect, it keeps running. I reconnect from anywhere and pick it up.</li></ul></div></div>
+<div class="fx big" style="margin-top:44px">
+<div><b>vs /loop on my laptop</b>Same kind of session, but it stops when the laptop sleeps. The server doesn't sleep.</div>
+<div><b>vs a cloud task</b>A cloud task starts fresh every run. The server is a whole machine of mine: its files, tools and sessions stay put.</div>
+<div><b>vs Remote Control</b>Turned off on our Team account. Tailscale gets me to the session instead.</div></div></div>`];
+const tsSlide=["What Tailscale is",`<div class="pad"><div class="kick">07 · Agents that run without me · what Tailscale is</div><h1>Tailscale puts your own devices on one private network, so the machine at home is reachable from anywhere.</h1>
+<div class="tsg"><div><div class="kick" style="margin-bottom:12px">What it is</div><div class="facts">
+<div><b>Private</b><span>Your devices, joined into one private network. Only your own devices can reach each other.</span></div>
+<div><b>Encrypted</b><span>Every connection is encrypted, device to device.</span></div>
+<div><b>Nothing to open</b><span>No router changes and no firewall rules.</span></div>
+<div><b>By name</b><span>Reach each machine by its name instead of an IP address.</span></div></div></div>
+<div><div class="kick" style="margin-bottom:12px">Get started</div><ol class="steps">
+<li>Sign up at tailscale.com with a Google, Microsoft or GitHub login you already have.</li>
+<li>Install Tailscale on the home machine and sign in.</li>
+<li>Install it on your laptop and phone, with the same account.</li>
+<li>On the home machine, run <code>tailscale set --ssh</code>. Tailscale handles the login, so there are no SSH keys to copy around.</li>
+<li>From anywhere: <code>ssh you@home-machine</code>, start Herdr or tmux, run Claude Code. Disconnect, and reconnect later.</li></ol>
+<div class="plan"><b>Personal plan</b>$0, up to 6 users, unlimited devices. For non-commercial use.</div></div></div>
+<p class="docref">Docs: <a href="https://tailscale.com/kb/1017/install">tailscale.com/kb/1017/install</a></p></div>`];
+const herdrSlide=["Herdr",`<div class="pad"><div class="kick">07 · Agents that run without me · the tool that holds the sessions</div><h1>Herdr keeps my agent sessions alive and organized, and Claude can drive it too.</h1>
+<div class="hd"><div><div class="hdui">
+<div class="ws"><span class="h">WORKSPACES</span><span class="on">Part 11 deck</span><span>Cases</span><span>Dev</span><span>Marketing</span></div>
+<div class="tb"><span class="h">TABS IN “PART 11 DECK”</span>
+<div>slides<span class="s w">working</span></div>
+<div>fact-check<span class="s b">blocked</span></div>
+<div>wrapup<span class="s d">done</span></div>
+<div>notes<span class="s i">idle</span></div></div></div>
+<p class="hdcap">An illustration. Herdr marks each agent as working, blocked (waiting on me), done or idle.<br><span style="font-family:var(--mono)">herdr.dev · open source (Apache-2.0)</span></p></div>
+<div class="facts">
+<div><b>Persistent</b><span>Disconnect and the agents keep running. Reconnect later, from this machine or another. That's how I pick up sessions on my home server over Tailscale.</span></div>
+<div><b>Agent-aware</b><span>Workspaces and tabs, like tmux, but it knows which tabs hold a coding agent and whether each is working, waiting or done.</span></div>
+<div><b>Claude drives it</b><span>Herdr has commands Claude can run to open tabs, start agents and read what they wrote. My <code>herdr-dispatch</code> skill uses them to hand a side task to a fresh session in a new tab (29 runs).</span></div></div></div>
+<div class="hdx"><div><b>Built into Claude Code, in any terminal</b><ul><li>See the other Claude sessions on this machine, and whether each is busy</li><li>Send one a message; it arrives as that session's next input</li><li>Read a past session's conversation from its saved transcript</li></ul></div><div><b>Only with Herdr (or tmux)</b><ul><li>Read another tab's screen, even one that isn't running Claude</li><li>Type into it: a prompt, an answer to a permission prompt, Esc</li><li>Wait until a tab finishes, then read its output</li><li>Open tabs and start new agents in them</li></ul></div></div></div>`];
+const orchSlide=["One workspace, four agents",`<div class="pad"><div class="kick">07 · Agents that run without me · one workspace, four agents</div><h1>One Claude orchestrates: another Claude builds, Antigravity and Codex review.</h1>
+<div class="orch"><div class="otabs">
+<div class="ot hot"><span class="k">TAB 1</span><span><b>Claude · Sonnet 5.5</b>Hands out the work, passes feedback along, clears context when a session gets long.</span><span class="r o">orchestrates</span></div>
+<div class="ot sub"><span class="k">TAB 2</span><span><b>Claude · Sonnet 5.5</b>Does the development.</span><span class="r d">builds</span></div>
+<div class="ot sub"><span class="k">TAB 3</span><span><b>Antigravity · Gemini 4 Neon</b>Reviews the work.</span><span class="r v">reviews</span></div>
+<div class="ot sub"><span class="k">TAB 4</span><span><b>Codex · GPT-6.2-Sol</b>Reviews the work.</span><span class="r v">reviews</span></div></div>
+<div><div class="kick" style="margin-bottom:10px">The loop tab 1 runs</div><ol class="steps" style="font-size:22px;gap:12px">
+<li>Give tab 2 the task, and wait until it's done.</li>
+<li>Send the change to tabs 3 and 4, each on its own.</li>
+<li>Collect both reviews and pass the feedback to tab 2.</li>
+<li>Repeat until the reviewers have nothing left. <code>/clear</code> any tab whose context gets long.</li>
+<li>Bring the result back to me.</li></ol>
+<pre class="term ocmd"><span class="c"># how tab 1 does it, through Herdr's CLI</span>
+herdr agent start dev --kind claude --pane … \\
+    -- --model sonnet --effort medium
+herdr agent prompt dev "…" --wait --until done
+herdr agent read dev --source recent</pre></div></div>
+<p class="lede" style="margin-top:22px;font-size:21px">These are separate sessions I can watch, not subagents. Each reviewer works alone, as Part 6 said, and is a different model from the one that wrote the code, so it has different blind spots. All four run at medium effort to keep each round quick. <b style="color:var(--ink)">Why Herdr here:</b> tab 1 waits for each tab to finish and reads its screen. Plain sessions can message each other, but can't do that.</p></div>`];
+const deepOpus=["Why Opus 5.5 at high",`<div class="pad"><div class="kick">01 · Context and models · deep dive</div><h1>Opus 5.5 got cheaper and became the default. I turned its effort back up.</h1>
+<div class="dd"><div><div class="kick" style="margin-bottom:18px">API price per million tokens, input / output</div><div class="pbars">
+${[["Fable 5.2",40,"$8 / $40"],["Opus 5",25,"$5 / $25"],["Opus 5.5",20,"$4 / $20",1],["Sonnet 5.5",10,"$2 / $10"],["Haiku 5.5",0.5,"$0.10 / $0.50"]].map(b=>`<div class="pbar ${b[3]?"me":""}"><span>${b[0]}</span><span class="tr"><span class="fl" style="width:${Math.max(b[1]/40*100,1.5)}%"></span></span><span class="n">${b[2]}</span></div>`).join("")}
+</div><p class="lede" style="font-size:23px;margin-top:26px">20% less than the Opus it replaced, half of Fable 5.2. On a Max plan that shows up as more usage, not a smaller bill.</p><p class="docref" style="margin-top:18px">Prices: <a href="https://platform.claude.com/docs/en/about-claude/pricing">platform.claude.com/docs/en/about-claude/pricing</a></p></div>
+<div class="facts"><div><b>Sep 22</b><span>Opus 5.5 ships at $4 / $20, down from $5 / $25</span></div><div><b>Default</b><span>Claude Code's default model on every Claude plan. In Part 2, Sonnet was my daily driver.</span></div><div><b>Effort</b><span>How long Claude thinks before it acts. Opus 5.5 starts at <code>medium</code>, a step below Opus 5. I was on medium in Part 8; I've since set it to <b>high</b>.</span></div>
+<blockquote>“Opus 5.5 has been phenomenal. I get a ton of usage out of this, better than Fable in a lot of cases.”<cite>Part 9 · 23m</cite></blockquote></div></div></div>`];
+const SEC=[["Context and models","Parts 1–2","What I said about context, and why Opus 5.5 at high is now my default"],["Permission modes","Mentioned in Parts 8–9, never taught","The six modes, how auto mode's classifier decides, how to tune it, and the rules I run"],["Skills","Parts 3, 5","What I dropped, what I run every day, and where it all gets written down"],["Plugins","Part 8","How I share our skills with the team: one plugin, synced everywhere"],["Subagents","Parts 5–6","Why I still work in one thread, and where subagents earn their place"],["Testing and guardrails","Parts 4, 8","The rules that held, and the hooks that check every tool call"],["Agents that run without me","Parts 9–10","Loops, cloud tasks and a server at home: agents that keep working when I'm not at the laptop"],["CLI and MCP","Parts 1, 3, 4, 8","Not one or the other: use what fits the system you're connecting to"],["Personal and Team","Since Part 8","Two accounts, one setup, and where the business runs"],["Wrap up","Ten sessions, re-checked","What re-checking my own advice taught me, then your questions"]];
+const secSlide=i=>[SEC[i][0],`<div class="secbg"></div><div class="pad secp"><div class="sk">Section ${i+1} of ${SEC.length} · ${SEC[i][1]}</div><div class="sn">${String(i+1).padStart(2,"0")}</div><h1 class="st1">${SEC[i][0]}</h1><p class="sl">${SEC[i][2]}</p><div class="rail">${SEC.map((x,j)=>`<span class="${j===i?"on":j<i?"done":""}">${x[0]}</span>`).join("")}</div></div>`];
+const SN={1:1,2:3,7:4,3:5,4:6,5:7,6:8};
+const secOf={1:0,2:2,7:3,3:4,4:5,5:6,6:7};
+const stops=[[1,"Context and models","Parts 1–2","Context stopped being the hard part. My model choice changed too."],[2,"Skills","Parts 3, 5","Superpowers is gone, my favourite skill barely runs, and most of what I collected went too."],[7,"Plugins","Part 8","To share skills with a team, ship them as a plugin. That held."],[3,"Subagents","Parts 5–6","I said I don't use subagents. Day to day, I still don't."],[4,"Testing and guardrails","Parts 4, 8","The rules held. My vocabulary and my git rule didn't."],[5,"Agents that run without me","Parts 9–10","One limit moved, and the name changed."],[6,"CLI and MCP","Parts 1, 3, 4, 8","Not CLI or MCP. Both, chosen system by system."]];
+const extra={
+1:["How I work now",`<div class="pad"><div class="kick">02 · Permission modes · the six modes</div><h1>Six permission modes, and I've never taught the one I live in.</h1><div class="modes">
+<div class="mode"><span class="nm">plan</span><span class="who">Edits wait for you</span><span class="d">Claude researches and proposes. Your files aren't edited until you approve the plan.</span></div>
+<div class="mode"><span class="nm">default</span><span class="who">You decide</span><span class="d">Asks before most actions.</span></div>
+<div class="mode"><span class="nm">acceptEdits</span><span class="who">You decide, except edits</span><span class="d">Edits and basic file commands go through. Everything else asks.</span></div>
+<div class="mode me"><span class="nm">auto</span><span class="who">A classifier decides</span><span class="d">A second model reviews commands and web requests, and blocks the risky ones. Claude Code's starting mode since late September.</span><span class="tag">${C("hold","Mine, plus<br>68 allow rules")}</span></div>
+<div class="mode"><span class="nm">dontAsk</span><span class="who">Your rules decide</span><span class="d">Anything you haven't allowed is denied, without asking.</span></div>
+<div class="mode"><span class="nm">bypass­Permissions</span><span class="who">Only your deny rules decide</span><span class="d">No prompts at all. Only for throwaway machines like containers.</span></div></div>
+<div class="scale"><span>You approve more</span><span></span><span>You approve less</span></div>
+<div class="denybar">Deny rules apply in every one of these modes</div></div>`],
+2:["What I actually use",`<div class="pad"><div class="kick">03 · Skills · what I actually use</div><h1>I log every skill run. The one I called “most useful” has run 4 times.</h1><div class="bars">
+${[["session-wrapup",149],["email loop",43],["ops-check",40],["transcription",38],["herdr-dispatch",29],["case-review-tabs",25],["obs-link",23],["loop-item",22],["case-create",18],["preview-nvim",16],["grill-me",4,1]].map(b=>`<div class="bar ${b[2]?"hl":""}"><span>${b[0]}</span><span class="tr"><span class="fl" style="width:${(b[1]/149*100).toFixed(1)}%"></span></span><span class="n">${b[1]}</span></div>`).join("")}
+</div><p class="lede" style="margin-top:22px;font-size:22px">604 runs of 56 skills, August 31 to December 7, logged by a hook. Top ten, plus grill-me.</p></div>
+<div class="note"><b>The lesson:</b> the skills that earn their place are everyday chores: ending a session, running loops, opening tabs, filing cases. The clever ones I built for a demo mostly don't.</div>`],
+4:["How a tool call gets checked",`<div class="pad"><div class="kick">06 · Testing and guardrails · how a tool call gets checked</div><h1>Before my permission rules see a command, three of my hooks check it.</h1>
+<div class="flow"><div class="node"><b>Claude runs</b><code style="white-space:nowrap;font-size:21px">sf project deploy</code></div><div class="arrow">→</div>
+<div class="gates"><div class="gate"><b>block-secrets</b><span>Every action. Keeps passwords and keys out of what Claude sees</span></div><div class="gate"><b>policy-guard</b><span>Commands and connector calls. Runs my 21 hookify rules in every session, not just one project</span></div><div class="gate"><b>sf-org-gate</b><span>Commands only. Salesforce changes: free on scratch orgs, ask me anywhere else</span></div><div style="font:600 19px var(--mono);color:var(--mute);margin-top:-4px">All three run together. <span style="color:var(--chg)">Any one can ask or block on its own ↘</span></div></div>
+<div class="arrow">→</div><div class="node"><b>Permission rules</b>Deny beats allow. Then auto mode's classifier.</div><div class="arrow">→</div>
+<div class="outs"><div class="out" style="background:var(--hold-bg);color:var(--hold)">Runs</div><div class="out" style="background:var(--chg-bg);color:var(--chg)">Asks me</div><div class="out" style="background:var(--wrong-bg);color:var(--wrong)">Blocked</div></div></div>
+<div class="fx" style="margin-top:40px"><div><b style="color:var(--hold)">Deploy to a scratch org</b>All three hooks pass, <code>sf project</code> is on my allow list, and it runs. No prompt.</div><div><b style="color:var(--chg)">Deploy to a sandbox or production</b>sf-org-gate stops it and asks me first, even though the allow list would have let it through.</div><div><b>Since Part 4</b>Part 4 added one hookify rule to one project. Now all my rules follow me into every project.</div></div></div>`],
+5:["Which tool when",`<div class="pad"><div class="kick">07 · Agents that run without me · which tool when</div><h1>Pick by two questions: where does it run, and what wakes it up?</h1>
+<div class="matrix"><span></span><span class="ax top">Wakes on a clock</span><span class="ax top">Wakes on an event</span>
+<span class="ax">Runs on my machine<br>(laptop must be on)</span>
+<div class="cell"><div class="item"><b>/loop 5m</b>Every 1 minute or more, for up to 30 days</div><div class="item"><span class="new">${C("chg","Apr")}</span><b>/loop (no interval)</b>Claude picks the next wait, 1 minute to 1 hour</div></div>
+<div class="cell"><div class="item"><span class="new">${C("chg","Apr")}</span><b>Monitor</b>Streams a script's or log's output to Claude, line by line, so it reacts as things happen</div><div class="item"><b>Remote Control</b>The session keeps running and you drive it from your phone. On Team and Enterprise an Owner has to turn it on: ours is off</div></div>
+<span class="ax">Runs in the cloud<br>(laptop can be off)</span>
+<div class="cell"><div class="item"><b>Scheduled task, no repo</b>Runs as a claude.ai chat with your connectors, hourly at most</div><div class="item"><span class="new">${C("ren","Nov")}</span><b>Cloud scheduled task</b>Formerly “routine”. A repo, an environment, hourly at most. Part 9's two still run, now on Team</div></div>
+<div class="cell"><div class="item"><b>Cloud scheduled task</b>Started by an API call or a GitHub event: issue, pull request or release. Not a comment.</div><div class="item"><b>My workaround</b>A label starts the run, so a person decides when</div></div></div></div>`]};
+stops.forEach(([n,name,parts,finding])=>{
+ S.push(secSlide(secOf[n]));
+ S.push([name,`<div class="pad"><div class="kick">${String(SN[n]).padStart(2,"0")} · ${name} · ${parts}</div><h1>${finding}</h1>${rows(n)}</div>`]);
+ if(n===1){S.push(ctxNow);S.push(deepOpus);S.push(secSlide(1));S.push(extra[1]);S.push(classifier);S.push(autoCfg);S.push(ourRules);}
+ else { if(n===3) S.push(scenSlide); if(extra[n]) S.push(extra[n]); }
+ if(n===2){S.push(wrapup);S.push(wrapCalls);S.push(hubSlide);}
+ if(n===7){S.push(pluginSlide);S.push(ourPlugin);}
+ if(n===4){S.push(hooksCode);S.push(hookifySlide);S.push(checksSlide);S.push(auditSlide);S.push(auditPrompt);}
+ if(n===5){S.push(homeSlide);S.push(tsSlide);S.push(herdrSlide);S.push(orchSlide);S.push(tryOrch);}
+ if(n===6){const last=S[S.length-1];last[1]=last[1].replace(/<\/div><\/div>$/,`</div><div class="ex" style="margin-top:34px"><div><div class="exh">CLI · a command Claude runs</div><span class="cap" style="margin:0;font-size:23px;color:var(--ink)">Fits code work on your machine: <code>git</code>, <code>sf</code> deploys and tests, <code>gh</code>. Only the command and its output use up context.</span></div><div><div class="exh">MCP · a connector Claude calls</div><span class="cap" style="margin:0;font-size:23px;color:var(--ink)">Fits business systems: mail, Slack, Salesforce records. Connect it once in claude.ai and it works in Claude Code, cloud tasks and Claude Tag.</span></div></div></div>`);}
+ if(n===6) S.push(["What I connect",`<div class="pad"><div class="kick">08 · CLI and MCP · what I connect now</div><h1>Six connectors made 97% of my MCP calls in the last 30 days.</h1><div class="tiles">
+<div class="tile"><b>Salesforce · Team · 718</b>Records in our Salesforce org</div><div class="tile"><b>Microsoft 365 · Team · 468</b>Work mail, calendar and SharePoint</div><div class="tile"><b>Slack · both · 202</b>Read threads, post updates, draft replies</div><div class="tile"><b>Zoom · Team · 47</b>Meeting recordings and transcripts</div><div class="tile"><b>Buffer · both · 26</b>Schedules the MTOH social posts</div><div class="tile"><b>Stripe · Team · 10</b>Read-only, for billing checks</div></div><p class="lede" style="margin-top:28px;font-size:22px">Calls from my Claude Code sessions, November 8 to December 7: 1,471 of 1,513. Google and Cloudflare barely registered.</p></div>`]);
+ if(n===6){S.push(secSlide(8));}
+ if(n===6) S.push(["Personal vs Team",`<div class="pad"><div class="kick">09 · Personal and Team · how I switch</div><h1>Two accounts, one setup. The folder I start Claude in picks the account.</h1>
+<div class="ac">
+<div class="acr"><span class="hd">WHERE I START → WHICH ACCOUNT</span>
+<div class="acrow"><span class="f">~/resource-hero/…</span><span class="ar">→</span><span class="a rh"><b>RH</b>Resource Hero, Team plan</span></div>
+<div class="acrow"><span class="f">~/projects/work/…</span><span class="ar">→</span><span class="a rh"><b>RH</b>Resource Hero, Team plan</span></div>
+<div class="acrow"><span class="f any">anywhere else</span><span class="ar">→</span><span class="a wk"><b>WK</b>Personal, Max plan</span></div>
+<div class="acw"><b>Why two:</b> the business runs on the Team account: four cloud tasks, Claude in our Slack (Claude Tag), and a dedicated Claude user in Salesforce. Personal is for everything else.</div></div>
+<div class="acx"><span class="hd">HOW: A SMALL SHELL FUNCTION, TRIMMED</span>
+<pre>claude() {
+  case "$(pwd -P)/" in
+    ~/resource-hero/* | ~/projects/work/*)
+      CLAUDE_CONFIG_DIR=~/.claude-team command claude "$@" ;;
+    *) command claude "$@" ;;   <i># ~/.claude, the default</i>
+  esac
+}</pre>
+<div class="acf">
+<div><b>One setup</b><span><code>~/.claude-team</code> holds only the Team login. Settings, skills, hooks, plugins, CLAUDE.md and transcripts are links back to <code>~/.claude</code>.</span></div>
+<div><b>Connectors</b><span>Each account has its own claude.ai connectors, signed in separately. Work folders get Stripe, Zoom and our Salesforce org; personal ones don't.</span></div><div><b>Always visible</b><span>The status line starts with WK or RH.</span></div>
+<div><b>Override</b><span><code>CLAUDE_ACCOUNT=team claude</code> forces one account for one launch.</span></div></div></div></div></div>`]);
+});
+S.push(secSlide(9));
+const moved=cnt(["chg","num","wrong","ren"]);
+S.push(["What I learned",`<div class="pad"><div class="kick">10 · Wrap up · five lessons from ten sessions</div><h1>What re-checking ${CL.length} of my own claims taught me.</h1><div class="lessons">
+${[["If a rule matters, enforce it.","A line in CLAUDE.md is a suggestion. A hook runs every time, in every session."],["Measure, don't remember.","The skill I called most useful ran 4 times. The everyday one ran 149."],["One task per session, then write it down.","Save decisions and notes to disk, and have the next session read them back. Then starting fresh costs nothing."],["Pick the tool for the job.","The command line for code, connectors for business apps. A loop while the laptop is on, a cloud task when it isn't."],["Re-check what you believe.",`${REL.length} releases in nine months. ${moved} of the ${CL.length} things I said needed fixing.`]].map((l,i)=>`<div><span class="ln">${i+1}</span><b>${l[0]}</b><span>${l[1]}</span></div>`).join("")}</div></div>`]);
+S.push(["Questions",`<div class="pad" style="display:flex;flex-direction:column;justify-content:center"><h1 style="font-size:140px">Questions?</h1><p class="lede">Transcripts, slides and sources: github.com/CodeWithSally/CodeWithSally-Apex-English</p></div>`]);
+S.push(["What's next",`<div class="pad"><div class="kick">Ideas for future sessions</div><h1>The everyday tools we haven't covered yet.</h1><div class="nx"><div class="nxc"><div class="nxh" style="border:none;padding:0"><b>Quick hits</b><span style="background:var(--hold-bg);color:var(--hold)">~10 min</span></div><div><b>where-we-left-off</b>Pick a project back up from its notes</div><div><b>herdr-dispatch</b>Hand a side task to a fresh tab</div><div><b>copy-compare</b>Before and after, side by side, for edited copy</div><div><b>feedback-page</b>Answer a pile of decisions on one page</div><div><b>Drafts to the clipboard</b>Paste-ready text, no terminal line breaks</div><div><b>Skill-usage log</b>A hook that shows what earns its place</div><div><b>Cost per session</b>What each case or project costs</div></div><div class="nxc"><div class="nxh" style="border:none;padding:0"><b>Half a session</b><span style="background:var(--chg-bg);color:var(--chg)">~30 min</span></div><div><b>Tailscale + a home server</b>Agents I can reach from anywhere</div><div><b>Herdr</b>Workspaces and tabs, and Claude driving them</div><div><b>agent-hub + session-wrapup</b>Notes, decisions and fixes that outlive a session</div><div><b>Local transcription</b>Recordings to notes on my own Whisper server</div><div><b>ops-check</b>Daily health checks across my systems</div><div><b>loop-item</b>“Watch for a reply” without me watching</div><div><b>Obsidian + Claude</b>My notes vault as a second brain</div></div><div class="nxc"><div class="nxh" style="border:none;padding:0"><b>A full session</b><span style="background:var(--ink);color:#fff">~90 min</span></div><div><b>Issue to scratch org</b>Worktree, org, demo data and hooks from one command</div><div><b>A business in one repo</b>The hub: state scripts, context and skills</div><div><b>Support cases end to end</b>Create, review, meet, log time in Salesforce</div><div><b>Building a mod</b>Panels and bands inside Claude Code</div><div><b>Gitea + snapshot repos</b>Self-hosted git, and mirrors to grep before editing</div><div><b>Omarchy</b>A Linux desktop set up for agents</div></div></div></div>`]);
+
+const st=document.getElementById("stage");
+st.innerHTML=S.map((s,i)=>`<section class="slide${i?"":" active"}">${s[1]}<div class="chrome"><span>${s[0]}</span><span class="prog">${S.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</span><span>${i+1} / ${S.length}</span></div></section>`).join("");
+
+// Timeline drawing (fixed 1728 x 640 inside the 1920 stage)
+const svg=document.getElementById("tl");
+const W=1728,H=720,x0=0,x1=W-20,axisY=300;
+const t0=Date.UTC(2026,2,1),t1=Date.UTC(2026,11,15);
+const X=d=>{const [y,m,dd]=d.split("-").map(Number);return x0+(Date.UTC(y,m-1,dd)-t0)/(t1-t0)*(x1-x0)};
+let g=`<line x1="0" y1="${axisY}" x2="${x1}" y2="${axisY}" stroke="#0d1117" stroke-width="3"/>`;
+["Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].forEach((m,i)=>{const xx=X(`2026-${String(i+3).padStart(2,"0")}-01`);g+=`<line x1="${xx}" y1="${axisY-8}" x2="${xx}" y2="${axisY+8}" stroke="#8c959f" stroke-width="2"/><text x="${xx+6}" y="${axisY+30}" font-family="IBM Plex Mono" font-size="22" fill="#57606a">${m}</text>`});
+// parts above the axis
+PARTS.forEach(([n,d],i)=>{const xx=X(d);const up=i%2?190:110;const last=n==="11";g+=`<line x1="${xx}" y1="${axisY}" x2="${xx}" y2="${axisY-up+18}" stroke="${last?"#1a7f37":"#0d1117"}" stroke-width="2"/><circle cx="${xx}" cy="${axisY}" r="9" fill="${last?"#1a7f37":"#0d1117"}"/><text x="${xx}" y="${axisY-up}" text-anchor="middle" font-family="IBM Plex Sans" font-weight="700" font-size="32" fill="${last?"#1a7f37":"#0d1117"}">P${n}</text>`});
+g+=`<text x="0" y="40" font-family="IBM Plex Mono" font-size="18" font-weight="600" fill="#57606a">OUR SESSIONS</text>`;
+// gap counts between parts
+for(let i=0;i<PARTS.length-1;i++){const a=X(PARTS[i][1]),b=X(PARTS[i+1][1]);const k=REL.filter(r=>X(r[0])>a&&X(r[0])<=b).length;if(k){g+=`<rect x="${(a+b)/2-20}" y="${axisY-56}" width="40" height="36" rx="18" fill="#fff8c5"/><text x="${(a+b)/2}" y="${axisY-31}" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="22" fill="#9a6700">${k}</text>`}}
+// releases below, greedy rows so labels never overlap
+const rowsEnd=[];const rowH=56,top=axisY+80;
+REL.forEach(([d,l])=>{const xx=X(d);const w=l.length*12+30;let r=0;while(rowsEnd[r]!==undefined&&rowsEnd[r]>xx-4)r++;rowsEnd[r]=xx+w;const y=top+r*rowH;g+=`<line x1="${xx}" y1="${axisY+4}" x2="${xx}" y2="${y-6}" stroke="#d4a72c" stroke-width="1.5"/><circle cx="${xx}" cy="${axisY}" r="5" fill="#d4a72c"/><text x="${xx+6}" y="${y+12}" font-family="IBM Plex Sans" font-size="22" fill="#0d1117">${l}</text>`});
+g+=`<text x="0" y="${H-4}" font-family="IBM Plex Sans" font-size="26" fill="#0d1117">Yellow numbers: releases since the session before. Advice from April could be out of date by May.</text>`;
+svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+
+const sl=[...document.querySelectorAll(".slide")];let cur=0;
+const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);sl[cur].style.transform=`scale(${s})`};
+const show=n=>{sl[cur].classList.remove("active");cur=Math.max(0,Math.min(n,sl.length-1));sl[cur].classList.add("active");fit()};
+window.go=d=>show(cur+d);
+addEventListener("resize",fit);
+addEventListener("keydown",e=>{if(["ArrowRight","ArrowDown"," ","PageDown"].includes(e.key)){e.preventDefault();go(1)}if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();go(-1)}});
+const h=parseInt(location.hash.slice(1),10);show(h?h-1:0);
+}
+</script>
+</body>
+</html>

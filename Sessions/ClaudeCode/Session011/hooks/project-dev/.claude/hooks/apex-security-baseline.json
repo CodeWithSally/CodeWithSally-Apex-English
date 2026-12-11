@@ -1,0 +1,4 @@
+{
+  "force-app/main/default/classes/ExampleController.cls::ApexCRUDViolation": 2,
+  "force-app/main/default/classes/LegacyService.cls::ApexSharingViolations": 1
+}
