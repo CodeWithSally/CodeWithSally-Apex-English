@@ -1,0 +1,28 @@
+{
+  "_comment": "USD per million tokens, Anthropic first-party API list prices. Read by bin/cost_state.py; check them against the official pricing page (platform.claude.com/docs/en/about-claude/pricing) and edit rates here, then rerun `cost_state.py scan --reprice`. cache_read defaults to 0.1x input when omitted. Cache writes are priced from input: 5-minute TTL 1.25x, 1-hour TTL 2x. Fast mode (usage.speed == 'fast') is 2x.",
+  "as_of": "2026-11-10",
+  "cache_write_5m_multiplier": 1.25,
+  "cache_write_1h_multiplier": 2.0,
+  "cache_read_default_multiplier": 0.1,
+  "fast_multiplier": 2.0,
+  "models": {
+    "claude-fable-5-2":  {"input": 8.00,  "output": 40.00, "cache_read": 0.20},
+    "claude-mythos-5-2": {"input": 8.00,  "output": 40.00, "cache_read": 0.20},
+    "claude-fable-5-1":  {"input": 10.00, "output": 50.00, "cache_read": 0.25},
+    "claude-mythos-5-1": {"input": 10.00, "output": 50.00, "cache_read": 0.25},
+    "claude-fable-5":    {"input": 10.00, "output": 50.00},
+    "claude-mythos-5":   {"input": 10.00, "output": 50.00},
+    "claude-opus-5-5":   {"input": 4.00,  "output": 20.00, "cache_read": 0.20},
+    "claude-opus-5":     {"input": 5.00,  "output": 25.00},
+    "claude-opus-4-8":   {"input": 5.00,  "output": 25.00},
+    "claude-opus-4-7":   {"input": 5.00,  "output": 25.00},
+    "claude-opus-4-6":   {"input": 5.00,  "output": 25.00},
+    "claude-opus-4-5":   {"input": 5.00,  "output": 25.00},
+    "claude-sonnet-5-5": {"input": 2.00,  "output": 10.00, "cache_read": 0.10},
+    "claude-sonnet-5":   {"input": 2.00,  "output": 10.00},
+    "claude-sonnet-4-6": {"input": 3.00,  "output": 15.00},
+    "claude-sonnet-4-5": {"input": 3.00,  "output": 15.00},
+    "claude-haiku-5-5":  {"input": 0.10,  "output": 0.50},
+    "claude-haiku-4-5":  {"input": 1.00,  "output": 5.00}
+  }
+}
