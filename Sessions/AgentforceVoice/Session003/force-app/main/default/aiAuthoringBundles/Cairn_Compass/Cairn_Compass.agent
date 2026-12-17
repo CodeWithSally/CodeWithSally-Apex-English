@@ -341,6 +341,4 @@ subagent unclear_request:
 connection telephony:
     outbound_route_type: "OmniChannelFlow"
     outbound_route_name: "flow://Cairn_Outbound"
-    inputs:
-        auto_hangup: boolean = False
     escalation_message: "I'm transferring you now to a Cairn representative..."
